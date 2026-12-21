@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE A1200 Config-Generator</title>
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#141b26; --panel2:#18212f; --stroke:#2c3a4e;
+    --txt:#e6edf3; --sub:#9aa7b4; --amber:#f0a830; --green:#2fa968; --red:#e5484d;
+    --blue:#5aa0e0; --mono:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#111826,#0b0f17);color:var(--txt);
+    font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  header{padding:18px 22px;border-bottom:1px solid var(--stroke);display:flex;
+    align-items:flex-start;justify-content:space-between;gap:16px}
+  header h1{margin:0;font-size:20px}
+  header .sub{color:var(--sub);font-size:13px;margin-top:3px;max-width:720px}
+  .lang{display:flex;border:1px solid var(--stroke);border-radius:8px;overflow:hidden;flex:none}
+  .langbtn{background:transparent;color:var(--sub);border:0;padding:6px 12px;font-size:13px;
+    font-weight:700;cursor:pointer}
+  .langbtn.active{background:var(--amber);color:#1a1300}
+  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 22px;max-width:1200px}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--stroke);border-radius:12px;padding:16px 16px 14px}
+  .card h2{margin:0 0 12px;font-size:14px;letter-spacing:.3px;color:var(--amber);text-transform:uppercase}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .row label{color:var(--sub);font-size:14px}
+  select,input[type=text]{background:var(--panel2);color:var(--txt);border:1px solid var(--stroke);
+    border-radius:8px;padding:7px 9px;font-size:14px;min-width:150px}
+  input[type=text]{min-width:220px;font-family:var(--mono);font-size:13px}
+  input[type=text].wide{width:100%;min-width:0}
+  input[type=checkbox]{width:17px;height:17px;accent-color:var(--amber)}
+  .hint{color:var(--sub);font-size:12px;margin:2px 0 10px}
+  .warn{color:var(--red);font-size:13px;margin:8px 0 0;min-height:0}
+  pre{background:#0c121c;border:1px solid var(--stroke);border-radius:10px;padding:14px;
+    font-family:var(--mono);font-size:12.5px;line-height:1.45;overflow:auto;max-height:62vh;margin:0;white-space:pre}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  button.act{background:var(--amber);color:#1a1300;border:0;border-radius:9px;padding:9px 14px;
+    font-size:14px;font-weight:700;cursor:pointer}
+  button.ghost{background:transparent;color:var(--txt);border:1px solid var(--stroke);border-radius:9px;
+    padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer}
+  button:active{transform:translateY(1px)}
+  .fname{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .fname input{flex:1}
+  .mono{font-family:var(--mono)}
+  .sep{height:1px;background:var(--stroke);margin:12px 0}
+  .df{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin:6px 0}
+  .df span{color:var(--sub);font-size:13px}
+  footer{color:var(--sub);font-size:12px;padding:0 22px 22px;max-width:1200px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>THE A1200 — Config-Generator</h1>
+    <div class="sub" data-i18n="subtitle"></div>
+  </div>
+  <div class="lang">
+    <button class="langbtn active" id="lang-de">DE</button>
+    <button class="langbtn" id="lang-en">EN</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="card">
+      <h2 data-i18n="h_kick"></h2>
+      <div class="row">
+        <label data-i18n="l_rom"></label>
+        <select id="kick">
+          <option value="" data-i18n="kick_default"></option>
+          <option value="/tmp/mnt/usb0/A1200.47.111.rom" selected>Kickstart 3.2.2 (47.111)</option>
+          <option value="__custom__" data-i18n="kick_custom"></option>
+        </select>
+      </div>
+      <input type="text" id="kickpath" class="wide" data-i18n-ph="kickpath_ph" style="display:none">
+      <div class="hint" data-i18n="kickhint"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 data-i18n="h_cpu"></h2>
+      <div class="row">
+        <label data-i18n="l_cpu"></label>
+        <select id="cpu">
+          <option value="68000">68000</option>
+          <option value="68010">68010</option>
+          <option value="68020" data-i18n="cpu_020"></option>
+          <option value="68030">68030</option>
+          <option value="68040" selected>68040</option>
+          <option value="68060">68060</option>
+        </select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_fpu"></label>
+        <select id="fpu"></select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_jit"></label>
+        <input type="checkbox" id="jit">
+      </div>
+      <div class="hint" data-i18n="jithint"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 data-i18n="h_mem"></h2>
+      <div class="row">
+        <label data-i18n="l_chip"></label>
+        <select id="chip">
+          <option value="2">1 MB</option>
+          <option value="4" selected>2 MB</option>
+        </select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_z2"></label>
+        <select id="z2">
+          <option value="0">0 MB</option>
+          <option value="1">1 MB</option>
+          <option value="2">2 MB</option>
+          <option value="4">4 MB</option>
+          <option value="8" selected>8 MB</option>
+        </select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_z3"></label>
+        <select id="z3">
+          <option value="0" selected>0 MB</option>
+          <option value="16">16 MB</option>
+          <option value="32">32 MB</option>
+        </select>
+      </div>
+      <div class="hint" data-i18n="memhint"></div>
+      <div class="warn" id="warn"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 data-i18n="h_mounts"></h2>
+      <div class="row">
+        <label data-i18n="l_usb"></label>
+        <input type="checkbox" id="usb">
+      </div>
+      <div class="df" id="usbcfg" style="display:none">
+        <span data-i18n="l_vol"></span><input type="text" id="usbvol" value="USB">
+        <span data-i18n="l_path"></span><input type="text" id="usbpath" value="/tmp/mnt/usb0">
+      </div>
+      <div class="sep"></div>
+      <div class="hint" data-i18n="mounthint"></div>
+      <div class="df"><span>DF0:</span><input type="text" id="df0" placeholder="/tmp/mnt/usb0/Disk1.adf"></div>
+      <div class="df"><span>DF1:</span><input type="text" id="df1" placeholder="/tmp/mnt/usb0/Disk2.adf"></div>
+      <div class="df"><span>DF2:</span><input type="text" id="df2" placeholder=""></div>
+      <div class="df"><span>DF3:</span><input type="text" id="df3" placeholder=""></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2><span data-i18n="preview_label"></span><span class="mono" id="previewName">thea1200_system.cfg</span></h2>
+      <pre id="out"></pre>
+      <div class="fname">
+        <span class="mono" id="filenameLabel" style="color:var(--sub);font-size:13px"></span>
+        <input type="text" id="filename" value="thea1200_system.cfg">
+      </div>
+      <div class="btns">
+        <button class="act" id="download" data-i18n="btn_download"></button>
+        <button class="ghost" id="save" data-i18n="btn_save"></button>
+        <button class="ghost" id="copy" data-i18n="btn_copy"></button>
+      </div>
+      <div class="hint" id="savehint" data-i18n="savehint"></div>
+    </div>
+  </div>
+</div>
+
+<footer data-i18n="footer"></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let lang = 'de';
+
+const LANG = {
+  de:{
+    subtitle:'Erzeugt eine .cfg im „manhattan-ignoriert"-Format (leeres amiga_model). Kickstart, CPU, RAM und Mounts frei wählbar.',
+    h_kick:'Kickstart', h_cpu:'Prozessor', h_mem:'Speicher', h_mounts:'Mounts',
+    l_rom:'ROM', l_cpu:'CPU', l_fpu:'FPU', l_jit:'JIT (Tempo, cachesize)',
+    l_chip:'Chip-RAM', l_z2:'Fast-RAM (Z2, max. 8 MB)', l_z3:'Fast-RAM (Z3)',
+    l_usb:'USB-Stick als Laufwerk', l_vol:'Volume', l_path:'Pfad',
+    kick_default:'Gerät-Standard (3.1 / 40.68)', kick_custom:'Eigener Pfad…',
+    kickpath_ph:'/tmp/mnt/usb0/MeinKickstart.rom',
+    kickhint:'Der Pfad zeigt auf die ROM-Datei auf dem Stick (Mountpoint /tmp/mnt/usb0).',
+    cpu_020:'68020 (A1200-Standard)',
+    jithint:'JIT macht die CPU deutlich schneller. Bei 68000/68010 nicht verfügbar.',
+    memhint:'Getestet auf THE A1200: mehr als 32 MB Z3 crasht bzw. wird nicht sauber erkannt — daher auf 32 MB begrenzt. 8 MB Z2 + 32 MB Z3 = 40 MB laufen stabil. Z3 braucht CPU ≥ 68020 (32-Bit-Adressierung wird automatisch gesetzt).',
+    mounthint:'ADF-Dateien in Laufwerke legen (Pfad auf dem Stick). Leer = Laufwerk aus.',
+    preview_label:'Vorschau — ', filename_label:'Dateiname',
+    btn_download:'Herunterladen', btn_save:'Direkt in Ordner speichern…', btn_copy:'Kopieren',
+    savehint:'„Direkt speichern" funktioniert in Chrome/Edge: Stick-Ordner wählen, die Datei wird dort als gewählter Name geschrieben. Sonst „Herunterladen" und auf den Stick kopieren.',
+    footer:'Tipp: Dateiname muss zur bootenden Platte/zum Spiel passen (z. B. thea1200_system.cfg neben thea1200_system.vhd). RETRO is the new black.',
+    warn_z3:'Z3-RAM braucht mindestens 68020 — CPU höher wählen.',
+    fpu_none:'keine', fpu_int:'intern',
+    f_saved:'Gespeichert ✓', f_copied:'Kopiert ✓', f_copymanual:'Strg/Cmd+C',
+    s_unsupported:'Direktes Speichern wird hier nicht unterstützt — bitte „Herunterladen" nutzen.',
+    s_blocked:'Speichern abgebrochen oder blockiert — „Herunterladen" nutzen.'
+  },
+  en:{
+    subtitle:'Generates a .cfg in the "manhattan-bypassed" format (empty amiga_model). Choose Kickstart, CPU, RAM and mounts freely.',
+    h_kick:'Kickstart', h_cpu:'Processor', h_mem:'Memory', h_mounts:'Mounts',
+    l_rom:'ROM', l_cpu:'CPU', l_fpu:'FPU', l_jit:'JIT (speed, cachesize)',
+    l_chip:'Chip RAM', l_z2:'Fast RAM (Z2, max 8 MB)', l_z3:'Fast RAM (Z3)',
+    l_usb:'USB stick as drive', l_vol:'Volume', l_path:'Path',
+    kick_default:'Device default (3.1 / 40.68)', kick_custom:'Custom path…',
+    kickpath_ph:'/tmp/mnt/usb0/MyKickstart.rom',
+    kickhint:'The path points to the ROM file on the stick (mount point /tmp/mnt/usb0).',
+    cpu_020:'68020 (A1200 default)',
+    jithint:'JIT makes the CPU much faster. Not available on 68000/68010.',
+    memhint:'Tested on THE A1200: more than 32 MB Z3 crashes or isn\u2019t detected cleanly — so it\u2019s capped at 32 MB. 8 MB Z2 + 32 MB Z3 = 40 MB runs stable. Z3 needs CPU ≥ 68020 (32-bit addressing is set automatically).',
+    mounthint:'Put ADF files into drives (path on the stick). Empty = drive off.',
+    preview_label:'Preview — ', filename_label:'Filename',
+    btn_download:'Download', btn_save:'Save directly to folder…', btn_copy:'Copy',
+    savehint:'"Save directly" works in Chrome/Edge: pick the stick folder and the file is written there under the chosen name. Otherwise "Download" and copy it to the stick.',
+    footer:'Tip: the filename must match the booting disk/game (e.g. thea1200_system.cfg next to thea1200_system.vhd). RETRO is the new black.',
+    warn_z3:'Z3 RAM needs at least 68020 — pick a higher CPU.',
+    fpu_none:'none', fpu_int:'internal',
+    f_saved:'Saved ✓', f_copied:'Copied ✓', f_copymanual:'Ctrl/Cmd+C',
+    s_unsupported:'Direct saving isn\u2019t supported here — please use "Download".',
+    s_blocked:'Save cancelled or blocked — use "Download".'
+  }
+};
+const T = k => (LANG[lang][k] !== undefined ? LANG[lang][k] : LANG.de[k]);
+
+const TAIL = `amiberry.joyport_hotbutton=
+joyport0mode=mousenowheel
+joyportname0=MOUSE0
+joyport0_amiberry_custom_none_dpup=Joy1 Up
+joyport0_amiberry_custom_none_dpdown=Joy1 Down
+joyport0_amiberry_custom_none_dpleft=Joy1 Left
+joyport0_amiberry_custom_none_dpright=Joy1 Right
+joyport0_amiberry_custom_none_y=Joy1 2nd Button/Mouse1 Right Button
+joyport0_amiberry_custom_none_x=Joy1 Fire/Mouse1 Left Button
+joyport0_amiberry_custom_none_a=Joy1 Fire/Mouse1 Left Button
+joyport0_amiberry_custom_none_b=Joy1 Up
+joyport0_amiberry_custom_none_leftshoulder=Joy1 Left
+joyport0_amiberry_custom_none_rightshoulder=Joy1 Right
+joyport0_amiberry_custom_none_guide=
+joyport0_amiberry_custom_hotkey_dpup=
+joyport0_amiberry_custom_hotkey_dpdown=
+joyport0_amiberry_custom_hotkey_dpleft=
+joyport0_amiberry_custom_hotkey_dpright=
+joyport0_amiberry_custom_hotkey_y=
+joyport0_amiberry_custom_hotkey_x=
+joyport0_amiberry_custom_hotkey_a=
+joyport0_amiberry_custom_hotkey_b=
+joyport0_amiberry_custom_hotkey_leftshoulder=
+joyport0_amiberry_custom_hotkey_rightshoulder=
+joyport0_amiberry_custom_hotkey_guide=
+joyport1mode=djoy
+joyportname1=JOY0
+joyport1_amiberry_custom_none_dpup=Joy2 Up
+joyport1_amiberry_custom_none_dpdown=Joy2 Down
+joyport1_amiberry_custom_none_dpleft=Joy2 Left
+joyport1_amiberry_custom_none_dpright=Joy2 Right
+joyport1_amiberry_custom_none_y=L
+joyport1_amiberry_custom_none_x=Space
+joyport1_amiberry_custom_none_a=Joy2 Fire/Mouse2 Left Button
+joyport1_amiberry_custom_none_b=B
+joyport1_amiberry_custom_none_leftshoulder=F5
+joyport1_amiberry_custom_none_rightshoulder=5
+joyport1_amiberry_custom_none_guide=R
+joyport1_amiberry_custom_hotkey_dpup=
+joyport1_amiberry_custom_hotkey_dpdown=
+joyport1_amiberry_custom_hotkey_dpleft=
+joyport1_amiberry_custom_hotkey_dpright=
+joyport1_amiberry_custom_hotkey_y=
+joyport1_amiberry_custom_hotkey_x=
+joyport1_amiberry_custom_hotkey_a=
+joyport1_amiberry_custom_hotkey_b=
+joyport1_amiberry_custom_hotkey_leftshoulder=
+joyport1_amiberry_custom_hotkey_rightshoulder=
+joyport1_amiberry_custom_hotkey_guide=
+joyportname2=JOY1
+joyportname3=JOY2
+input.mouse_speed=50
+manhattan.joyport0_is_default=true
+manhattan.joyport1_is_default=true
+manhattan.amiga_model=
+manhattan.cpu_speed=3`;
+
+function fpuOptions(cpu){
+  const sel=$('fpu'); const prev=sel.value;
+  let opts;
+  if(cpu==='68040') opts=[['68040',T('fpu_int')+' (68040)']];
+  else if(cpu==='68060') opts=[['68060',T('fpu_int')+' (68060)']];
+  else if(cpu==='68000'||cpu==='68010') opts=[['0',T('fpu_none')]];
+  else opts=[['0',T('fpu_none')],['68881','68881'],['68882','68882']];
+  sel.innerHTML='';
+  for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o);}
+  if([...sel.options].some(o=>o.value===prev)) sel.value=prev;
+}
+
+function build(){
+  const kickSel=$('kick').value;
+  const kick = kickSel==='__custom__' ? $('kickpath').value.trim() : kickSel;
+  $('kickpath').style.display = kickSel==='__custom__' ? 'block':'none';
+
+  const cpu=$('cpu').value;
+  fpuOptions(cpu);
+  const jitBox=$('jit');
+  const jitAllowed = !(cpu==='68000'||cpu==='68010');
+  jitBox.disabled=!jitAllowed; if(!jitAllowed) jitBox.checked=false;
+  const fpu=$('fpu').value;
+
+  const chip=$('chip').value, z2=$('z2').value, z3=parseInt($('z3').value,10);
+  const is32 = (cpu!=='68000'&&cpu!=='68010');
+  let addr24 = !( is32 && (cpu!=='68020' || z3>0) );
+  let warn='';
+  if(z3>0 && (cpu==='68000'||cpu==='68010')) warn=T('warn_z3');
+  if(z3>0) addr24=false;
+  $('warn').textContent=warn;
+
+  $('usbcfg').style.display = $('usb').checked ? 'grid':'none';
+
+  let L=[];
+  L.push('amiberry.gfx_auto_height=false','amiberry.gfx_auto_crop=true','amiberry.gfx_manual_crop=false',
+    'amiberry.gfx_vertical_offset=0','amiberry.gfx_manual_crop_height=284','amiberry.gfx_horizontal_offset=0',
+    'amiberry.gfx_manual_crop_width=752','gfx_center_vertical=none','gfx_center_horizontal=none','gfx_linemode=none');
+  L.push('chipmem_size='+chip,'fastmem_size='+z2,'z3mem_size='+z3,'bogomem_size=0');
+  L.push('cpu_model='+cpu);
+  if(fpu && fpu!=='0') L.push('fpu_model='+fpu);
+  if(is32) L.push('cpu_compatible=false');
+  L.push('cpu_24bit_addressing='+(addr24?'true':'false'));
+  L.push('blitter_cycle_exact=false','immediate_blits=true','waiting_blits=disabled','fast_copper=false',
+    'amiberry.force_jit=true','amiberry.force_fpu_jit=true','comp_fpu=false','cachesize='+(jitBox.checked?'16384':'0'),'ntsc=false');
+  if(kick) L.push('kickstart_rom_file='+kick);
+  if($('usb').checked){
+    const vol=($('usbvol').value.trim()||'USB'), path=($('usbpath').value.trim()||'/tmp/mnt/usb0');
+    L.push('filesystem2=rw,'+vol+':'+vol+':'+path+',-128');
+  }
+  ['df0','df1','df2','df3'].forEach((id,i)=>{
+    const v=$(id).value.trim(); if(v){ L.push('floppy'+i+'='+v,'floppy'+i+'type=0'); }
+  });
+  L.push(TAIL);
+
+  const text=L.join('\n')+'\n';
+  $('out').textContent=text;
+  $('previewName').textContent=$('filename').value||'thea1200_system.cfg';
+  return text;
+}
+
+function applyLang(l){
+  lang=l; document.documentElement.lang=l;
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=T(e.dataset.i18n);});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=T(e.dataset.i18nPh);});
+  $('filenameLabel').textContent=T('filename_label');
+  $('lang-de').classList.toggle('active',l==='de');
+  $('lang-en').classList.toggle('active',l==='en');
+  build();
+}
+
+['kick','kickpath','cpu','fpu','jit','chip','z2','z3','usb','usbvol','usbpath','df0','df1','df2','df3','filename']
+  .forEach(id=>{const e=$(id); e.addEventListener('input',build); e.addEventListener('change',build);});
+$('lang-de').addEventListener('click',()=>applyLang('de'));
+$('lang-en').addEventListener('click',()=>applyLang('en'));
+
+function blobDownload(text,filename){
+  const blob=new Blob([text],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+$('download').addEventListener('click',async()=>{
+  const text=build(); const filename=$('filename').value||'thea1200_system.cfg';
+  if(window.claude&&claude.use){
+    try{ const dl=await claude.use('downloads');
+      if(dl){ await dl.save({filename,data:text}); flash($('download'),T('f_saved')); return; }
+    }catch(e){ if(e&&e.name==='AbortError') return; }
+  }
+  blobDownload(text,filename);
+});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(build()); flash($('copy'),T('f_copied'));}
+  catch(e){flash($('copy'),T('f_copymanual'));}
+});
+$('save').addEventListener('click',async()=>{
+  const text=build(); const name=$('filename').value||'thea1200_system.cfg';
+  if(!window.showSaveFilePicker){ $('savehint').textContent=T('s_unsupported'); $('savehint').style.color='var(--red)'; return; }
+  try{
+    const h=await window.showSaveFilePicker({suggestedName:name,
+      types:[{description:'Amiberry Config',accept:{'text/plain':['.cfg']}}]});
+    const w=await h.createWritable(); await w.write(text); await w.close();
+    flash($('save'),T('f_saved'));
+  }catch(e){ if(e&&e.name!=='AbortError'){ $('savehint').textContent=T('s_blocked'); $('savehint').style.color='var(--red)'; } }
+});
+function flash(btn,msg){const o=btn.textContent;btn.textContent=msg;setTimeout(()=>btn.textContent=o,1400);}
+
+applyLang('de');
+</script>
+</body>
+</html>
