@@ -1,2 +1,6 @@
-# thea1200
-Stuff to mess around with The A1200
+# The A1200 Stuff
+Stuff to mess around with The A1200.
+
+In this repo you find the configurator (de/en) to use your A1200 as a different Amiga without most of the systems limitations (except for networking) ... but there is a solution for that too (see pdfs).
+
+Watch the video series here: https://www.youtube.com/playlist?list=PLclaLnToLSYg for more infos.
