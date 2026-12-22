@@ -57,9 +57,14 @@
     <h1>THE A1200 — Config-Generator</h1>
     <div class="sub" data-i18n="subtitle"></div>
   </div>
-  <div class="lang">
-    <button class="langbtn active" id="lang-de">DE</button>
-    <button class="langbtn" id="lang-en">EN</button>
+  <div style="display:flex;align-items:center;gap:14px;flex:none">
+    <label style="display:flex;align-items:center;gap:7px;color:var(--sub);font-size:13px;cursor:pointer">
+      <input type="checkbox" id="adv"><span data-i18n="l_adv"></span>
+    </label>
+    <div class="lang">
+      <button class="langbtn active" id="lang-de">DE</button>
+      <button class="langbtn" id="lang-en">EN</button>
+    </div>
   </div>
 </header>
 
@@ -71,11 +76,10 @@
         <label data-i18n="l_rom"></label>
         <select id="kick">
           <option value="" data-i18n="kick_default"></option>
-          <option value="/tmp/mnt/usb0/A1200.47.111.rom" selected>Kickstart 3.2.2 (47.111)</option>
-          <option value="__custom__" data-i18n="kick_custom"></option>
+          <option value="__custom__" selected data-i18n="kick_custom"></option>
         </select>
       </div>
-      <input type="text" id="kickpath" class="wide" value="/tmp/mnt/usb0/" data-i18n-ph="kickpath_ph" style="display:none">
+      <input type="text" id="kickpath" class="wide" value="/tmp/mnt/usb0/A1200.47.111.rom" data-i18n-ph="kickpath_ph" style="display:none">
       <div class="hint" data-i18n="kickhint"></div>
     </div>
 
@@ -205,6 +209,71 @@
       </div>
       <div class="hint" data-i18n="guihint"></div>
     </div>
+
+    <div class="card" id="advcard" style="margin-top:14px;display:none">
+      <h2 data-i18n="h_adv"></h2>
+      <div class="row">
+        <label data-i18n="l_chipadv"></label>
+        <select id="chipadv">
+          <option value="2">1 MB</option>
+          <option value="4" selected>2 MB</option>
+          <option value="8">4 MB</option>
+          <option value="16">8 MB</option>
+        </select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_mspeed"></label>
+        <select id="mspeed">
+          <option value="0" data-i18n="ms0"></option><option value="1" data-i18n="ms1"></option><option value="2" data-i18n="ms2"></option>
+          <option value="3" selected data-i18n="ms3"></option><option value="4" data-i18n="ms4"></option><option value="5" data-i18n="ms5"></option><option value="6" data-i18n="ms6"></option>
+        </select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_cpuspeed"></label>
+        <select id="cpuspeed">
+          <option value="max" selected data-i18n="cs_max"></option>
+          <option value="real" data-i18n="cs_real"></option>
+        </select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_chipset"></label>
+        <select id="chipset">
+          <option value="aga" selected>AGA</option>
+          <option value="ecs">ECS</option>
+          <option value="ocs">OCS</option>
+        </select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_ntsc"></label>
+        <input type="checkbox" id="ntscadv">
+      </div>
+      <div class="sep"></div>
+      <div class="row">
+        <label data-i18n="l_cd"></label>
+        <input type="checkbox" id="cd">
+      </div>
+      <div class="row" id="cdrow" style="display:none">
+        <label data-i18n="l_cdimg"></label>
+        <input type="text" id="cdimg" value="/tmp/mnt/usb0/">
+      </div>
+      <div class="sep"></div>
+      <div class="row">
+        <label data-i18n="l_floppyspeed"></label>
+        <select id="floppyspeed">
+          <option value="100" selected data-i18n="fs_orig"></option>
+          <option value="0" data-i18n="fs_turbo"></option>
+          <option value="200">2×</option>
+          <option value="400">4×</option>
+          <option value="800">8×</option>
+        </select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_demo"></label>
+        <input type="checkbox" id="demo">
+      </div>
+      <div class="hint" data-i18n="demohint"></div>
+      <div class="hint" data-i18n="advhint"></div>
+    </div>
   </div>
 
   <div>
@@ -240,7 +309,7 @@ const LANG = {
     l_usb:'USB-Stick als Laufwerk', l_vol:'Volume', l_path:'Pfad',
     kick_default:'Gerät-Standard (3.1 / 40.68)', kick_custom:'Eigener Pfad…',
     kickpath_ph:'/tmp/mnt/usb0/MeinKickstart.rom',
-    kickhint:'Der Pfad zeigt auf die ROM-Datei auf dem Stick (Mountpoint /tmp/mnt/usb0).',
+    kickhint:'Der Pfad zeigt auf die ROM-Datei auf dem Stick (Mountpoint /tmp/mnt/usb0). Vorbelegt mit 3.2.2 (47.111) — bei Bedarf ändern.',
     cpu_020:'68020 (A1200-Standard)',
     jithint:'JIT macht die CPU deutlich schneller. Bei 68000/68010 nicht verfügbar.',
     memhint:'Viel Fast-RAM am besten über mbresmem (Motherboard-Fast, zuverlässig bis 128+ MB). Z3 klein halten — bei Z3>0 wird z3mem_start=0x40000000 automatisch gesetzt. Von Nutzern bestätigt: 16 MB Z3 + 128 MB mbresmem = 144 MB. Z3/mbresmem brauchen CPU ≥ 68020 (32-Bit wird automatisch gesetzt).',
@@ -256,6 +325,13 @@ const LANG = {
     savehint:'„Direkt speichern" funktioniert in Chrome/Edge: Stick-Ordner wählen, die Datei wird dort als gewählter Name geschrieben. Sonst „Herunterladen" und auf den Stick kopieren.',
     footer:'Tipp: Dateiname muss zur bootenden Platte/zum Spiel passen (z. B. thea1200_system.cfg neben thea1200_system.vhd). RETRO is the new black.',
     warn_z3:'Z3-/mbresmem-RAM braucht mindestens 68020 — CPU höher wählen.',
+    l_adv:'Advanced Mode', h_adv:'Advanced', l_chipadv:'Chip-RAM (erweitert)', l_mspeed:'CPU-Speed (Geräte-Turbo)',
+    ms0:'0 — minimal', ms1:'1 — sehr langsam', ms2:'2 — langsam', ms3:'3 — Standard (Gerät)', ms4:'4 — schnell', ms5:'5 — sehr schnell', ms6:'6 — maximal',
+    l_cpuspeed:'CPU-Emulationstempo', cs_max:'Maximal', cs_real:'Original (real)', l_chipset:'Chipset', l_ntsc:'NTSC-Modus',
+    l_cd:'CD-ROM aktivieren', l_cdimg:'CD-Image',
+    l_floppyspeed:'Floppy-Tempo', fs_orig:'100 % (Original)', fs_turbo:'Turbo (max.)', l_demo:'Demo-Kompatibilität',
+    demohint:'Demo-Kompatibilität stellt Chipset-/CPU-Timing auf „genau" (immediate_blits=false, blitter_cycle_exact, cpu_compatible, waiting_blits=automatic) — hilft bei zickigen Demos/Spielen, kostet Tempo. Für volle Genauigkeit zusätzlich JIT aus.',
+    advhint:'Experten-Einstellungen: 68060, bis 8 MB Chip, CPU-Tempo, Chipset, NTSC, CD-ROM. Chip > 2 MB ist kein echter AGA-Standard; CPU-Turbo ist die Geräte-Speed-Stufe (wie im System-Manager).',
     fpu_none:'keine', fpu_int:'intern',
     f_saved:'Gespeichert ✓', f_copied:'Kopiert ✓', f_copymanual:'Strg/Cmd+C',
     s_unsupported:'Direktes Speichern wird hier nicht unterstützt — bitte „Herunterladen" nutzen.',
@@ -269,7 +345,7 @@ const LANG = {
     l_usb:'USB stick as drive', l_vol:'Volume', l_path:'Path',
     kick_default:'Device default (3.1 / 40.68)', kick_custom:'Custom path…',
     kickpath_ph:'/tmp/mnt/usb0/MyKickstart.rom',
-    kickhint:'The path points to the ROM file on the stick (mount point /tmp/mnt/usb0).',
+    kickhint:'The path points to the ROM file on the stick (mount point /tmp/mnt/usb0). Prefilled with 3.2.2 (47.111) — change if needed.',
     cpu_020:'68020 (A1200 default)',
     jithint:'JIT makes the CPU much faster. Not available on 68000/68010.',
     memhint:'For lots of fast RAM use mbresmem (motherboard fast, reliable to 128+ MB). Keep Z3 small — with Z3>0, z3mem_start=0x40000000 is set automatically. User-confirmed: 16 MB Z3 + 128 MB mbresmem = 144 MB. Z3/mbresmem need CPU ≥ 68020 (32-bit set automatically).',
@@ -285,6 +361,13 @@ const LANG = {
     savehint:'"Save directly" works in Chrome/Edge: pick the stick folder and the file is written there under the chosen name. Otherwise "Download" and copy it to the stick.',
     footer:'Tip: the filename must match the booting disk/game (e.g. thea1200_system.cfg next to thea1200_system.vhd). RETRO is the new black.',
     warn_z3:'Z3/mbresmem RAM needs at least 68020 — pick a higher CPU.',
+    l_adv:'Advanced mode', h_adv:'Advanced', l_chipadv:'Chip RAM (extended)', l_mspeed:'CPU speed (device turbo)',
+    ms0:'0 — minimal', ms1:'1 — very slow', ms2:'2 — slow', ms3:'3 — default (device)', ms4:'4 — fast', ms5:'5 — very fast', ms6:'6 — maximum',
+    l_cpuspeed:'CPU emulation speed', cs_max:'Maximum', cs_real:'Original (real)', l_chipset:'Chipset', l_ntsc:'NTSC mode',
+    l_cd:'Enable CD-ROM', l_cdimg:'CD image',
+    l_floppyspeed:'Floppy speed', fs_orig:'100% (original)', fs_turbo:'Turbo (max)', l_demo:'Demo compatibility',
+    demohint:'Demo compatibility switches chipset/CPU timing to "accurate" (immediate_blits=false, blitter_cycle_exact, cpu_compatible, waiting_blits=automatic) — helps with fussy demos/games, costs speed. For full accuracy, also turn JIT off.',
+    advhint:'Expert settings: 68060, up to 8 MB chip, CPU speed, chipset, NTSC, CD-ROM. Chip > 2 MB is beyond real AGA; CPU turbo is the device speed level (as in the System Manager).',
     fpu_none:'none', fpu_int:'internal',
     f_saved:'Saved ✓', f_copied:'Copied ✓', f_copymanual:'Ctrl/Cmd+C',
     s_unsupported:'Direct saving isn\u2019t supported here — please use "Download".',
@@ -347,8 +430,7 @@ joyportname3=JOY2
 input.mouse_speed=50
 manhattan.joyport0_is_default=true
 manhattan.joyport1_is_default=true
-manhattan.amiga_model=
-manhattan.cpu_speed=3`;
+manhattan.amiga_model=`;
 
 function fpuOptions(cpu){
   const sel=$('fpu'); const prev=sel.value;
@@ -363,6 +445,7 @@ function fpuOptions(cpu){
 }
 
 function build(){
+  const adv=$('adv').checked;
   const kickSel=$('kick').value;
   const kick = kickSel==='__custom__' ? $('kickpath').value.trim() : kickSel;
   $('kickpath').style.display = kickSel==='__custom__' ? 'block':'none';
@@ -374,7 +457,8 @@ function build(){
   jitBox.disabled=!jitAllowed; if(!jitAllowed) jitBox.checked=false;
   const fpu=$('fpu').value;
 
-  const chip=$('chip').value, z2=$('z2').value, z3=parseInt($('z3').value,10), mbres=parseInt($('mbres').value,10);
+  const chip = adv ? $('chipadv').value : $('chip').value;
+  const z2=$('z2').value, z3=parseInt($('z3').value,10), mbres=parseInt($('mbres').value,10);
   const bigfast=(z3>0||mbres>0);
   const is32 = (cpu!=='68000'&&cpu!=='68010');
   let addr24 = !( is32 && (cpu!=='68020' || bigfast) );
@@ -386,28 +470,37 @@ function build(){
   $('usbcfg').style.display = $('usb').checked ? 'grid':'none';
   $('guikeyrow').style.display = $('gui').checked ? 'flex':'none';
   $('rtgvramrow').style.display = $('rtg').checked ? 'flex':'none';
+  $('advcard').style.display = adv ? 'block':'none';
+  $('cdrow').style.display = (adv && $('cd').checked) ? 'flex':'none';
 
   let L=[];
   L.push('amiberry.gfx_auto_height=false','amiberry.gfx_auto_crop=true','amiberry.gfx_manual_crop=false',
     'amiberry.gfx_vertical_offset=0','amiberry.gfx_manual_crop_height=284','amiberry.gfx_horizontal_offset=0',
     'amiberry.gfx_manual_crop_width=752','gfx_center_vertical=none','gfx_center_horizontal=none','gfx_linemode=none');
   if($('rtg').checked) L.push('gfxcard_hardware_vblank=false','gfxcard_hardware_sprite=true','gfxcard_multithread=false','gfxcard_size='+$('rtgvram').value,'gfxcard_type=ZorroIII');
+  if(adv) L.push('chipset='+$('chipset').value);
   L.push('chipmem_size='+chip,'fastmem_size='+z2,'z3mem_size='+z3);
   if(z3>0) L.push('z3mem_start=0x40000000');
   if(mbres>0) L.push('mbresmem_size='+mbres);
   L.push('bogomem_size=0');
   L.push('cpu_model='+cpu);
   if(fpu && fpu!=='0') L.push('fpu_model='+fpu);
-  if(is32) L.push('cpu_compatible=false');
+  const demo = adv && $('demo').checked;
+  if(demo) L.push('cpu_compatible=true');
+  else if(is32) L.push('cpu_compatible=false');
   L.push('cpu_24bit_addressing='+(addr24?'true':'false'));
-  L.push('blitter_cycle_exact=false','immediate_blits=true','waiting_blits=disabled','fast_copper=false',
-    'amiberry.force_jit=true','amiberry.force_fpu_jit=true','comp_fpu=false','cachesize='+(jitBox.checked?'16384':'0'),'ntsc=false');
+  if(adv) L.push('cpu_speed='+$('cpuspeed').value);
+  L.push('blitter_cycle_exact='+(demo?'true':'false'),'immediate_blits='+(demo?'false':'true'),
+    'waiting_blits='+(demo?'automatic':'disabled'),'fast_copper=false',
+    'amiberry.force_jit=true','amiberry.force_fpu_jit=true','comp_fpu=false','cachesize='+(jitBox.checked?'16384':'0'),
+    'ntsc='+((adv&&$('ntscadv').checked)?'true':'false'));
   if($('gui').checked) L.push('amiberry.open_gui='+($('guikey').value.trim()||'F10'));
   if(kick && !kick.endsWith('/')) L.push('kickstart_rom_file='+kick);
   if($('usb').checked){
     const vol=($('usbvol').value.trim()||'USB'), path=($('usbpath').value.trim()||'/tmp/mnt/usb0');
     L.push('filesystem2=rw,'+vol+':'+vol+':'+path+',-128');
   }
+  if(adv) L.push('floppy_speed='+$('floppyspeed').value);
   const gwz=$('gwz').checked; $('df0').disabled=gwz;
   if(gwz) L.push('floppy0type=8','floppy0subtype=0','floppy0subtypeid=1:Normal',
     'amiberry.drawbridge_driver=1','amiberry.drawbridge_serial_autodetect=true','amiberry.drawbridge_detect=probe');
@@ -418,7 +511,9 @@ function build(){
   ['hd1','hd2','hd3'].forEach((id,i)=>{
     const v=$(id).value.trim(); if(v && !v.endsWith('/')) L.push('hardfile2=rw,:'+v+',0,0,0,512,0,,uae'+(i+1));
   });
+  if(adv && $('cd').checked){ L.push('amiberry.map_cd_drives=true'); const ci=$('cdimg').value.trim(); if(ci && !ci.endsWith('/')) L.push('cdimage0='+ci); }
   L.push(TAIL);
+  L.push('manhattan.cpu_speed='+(adv?$('mspeed').value:'3'));
 
   const text=L.join('\n')+'\n';
   $('out').textContent=text;
@@ -436,7 +531,7 @@ function applyLang(l){
   build();
 }
 
-['kick','kickpath','cpu','fpu','jit','chip','z2','z3','mbres','rtg','rtgvram','gui','guikey','usb','usbvol','usbpath','gwz','df0','df1','df2','df3','hd1','hd2','hd3','filename']
+['kick','kickpath','cpu','fpu','jit','chip','chipadv','z2','z3','mbres','rtg','rtgvram','gui','guikey','usb','usbvol','usbpath','gwz','df0','df1','df2','df3','hd1','hd2','hd3','adv','mspeed','cpuspeed','chipset','ntscadv','cd','cdimg','floppyspeed','demo','filename']
   .forEach(id=>{const e=$(id); e.addEventListener('input',build); e.addEventListener('change',build);});
 $('lang-de').addEventListener('click',()=>applyLang('de'));
 $('lang-en').addEventListener('click',()=>applyLang('en'));
