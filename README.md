@@ -1,7 +1,7 @@
 # The A1200 Stuff
 Stuff to mess around with The A1200.
 
-Update 22.12.2026: Version 2.0 of the Configurator is here which brings RTG, more memory, multiple hard drives and more. To use the RTG download RTGPatch to your usb stick and execute it once inside the harddrives workbench you want to use RTG with. That patch removes the Kickstart 3.1 check and allows you to use other Kickstarts with the supplied RTG drivers.
+Update 22.12.2026: Version 2.0 of the Configurator is here which brings RTG, more memory, multiple hard drives and more. To use RTG with a Kickstart other than 3.1 please download RTGPatch to your usb stick and execute it once inside the workbench you want to use RTG with. That patch removes the Kickstart 3.1 check and allows you to use other Kickstarts with the supplied RTG drivers.
 
 
 In this repo you find the configurator (de/en) to use your A1200 as a different Amiga without most of the systems limitations (except for networking) ... but there is a solution for that too (see pdfs).
