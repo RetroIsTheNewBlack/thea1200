@@ -75,7 +75,7 @@
           <option value="__custom__" data-i18n="kick_custom"></option>
         </select>
       </div>
-      <input type="text" id="kickpath" class="wide" data-i18n-ph="kickpath_ph" style="display:none">
+      <input type="text" id="kickpath" class="wide" value="/tmp/mnt/usb0/" data-i18n-ph="kickpath_ph" style="display:none">
       <div class="hint" data-i18n="kickhint"></div>
     </div>
 
@@ -125,9 +125,22 @@
       <div class="row">
         <label data-i18n="l_z3"></label>
         <select id="z3">
-          <option value="0" selected>0 MB</option>
+          <option value="0">0 MB</option>
+          <option value="16" selected>16 MB</option>
+          <option value="32">32 MB</option>
+          <option value="48">48 MB</option>
+          <option value="64">64 MB</option>
+        </select>
+      </div>
+      <div class="row">
+        <label data-i18n="l_mbres"></label>
+        <select id="mbres">
+          <option value="0">0 MB</option>
           <option value="16">16 MB</option>
           <option value="32">32 MB</option>
+          <option value="64">64 MB</option>
+          <option value="128" selected>128 MB</option>
+          <option value="256">256 MB</option>
         </select>
       </div>
       <div class="hint" data-i18n="memhint"></div>
@@ -138,18 +151,59 @@
       <h2 data-i18n="h_mounts"></h2>
       <div class="row">
         <label data-i18n="l_usb"></label>
-        <input type="checkbox" id="usb">
+        <input type="checkbox" id="usb" checked>
       </div>
       <div class="df" id="usbcfg" style="display:none">
         <span data-i18n="l_vol"></span><input type="text" id="usbvol" value="USB">
         <span data-i18n="l_path"></span><input type="text" id="usbpath" value="/tmp/mnt/usb0">
       </div>
       <div class="sep"></div>
+      <div class="row">
+        <label data-i18n="l_gwz"></label>
+        <input type="checkbox" id="gwz">
+      </div>
+      <div class="hint" data-i18n="gwzhint"></div>
       <div class="hint" data-i18n="mounthint"></div>
-      <div class="df"><span>DF0:</span><input type="text" id="df0" placeholder="/tmp/mnt/usb0/Disk1.adf"></div>
-      <div class="df"><span>DF1:</span><input type="text" id="df1" placeholder="/tmp/mnt/usb0/Disk2.adf"></div>
-      <div class="df"><span>DF2:</span><input type="text" id="df2" placeholder=""></div>
-      <div class="df"><span>DF3:</span><input type="text" id="df3" placeholder=""></div>
+      <div class="df"><span>DF0:</span><input type="text" id="df0" value="/tmp/mnt/usb0/" placeholder="/tmp/mnt/usb0/Disk1.adf"></div>
+      <div class="df"><span>DF1:</span><input type="text" id="df1" value="/tmp/mnt/usb0/" placeholder="/tmp/mnt/usb0/Disk2.adf"></div>
+      <div class="df"><span>DF2:</span><input type="text" id="df2" value="/tmp/mnt/usb0/"></div>
+      <div class="df"><span>DF3:</span><input type="text" id="df3" value="/tmp/mnt/usb0/"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 data-i18n="h_vhd"></h2>
+      <div class="hint" data-i18n="vhdhint"></div>
+      <div class="df"><span>VHD 1</span><input type="text" id="hd1" value="/tmp/mnt/usb0/"></div>
+      <div class="df"><span>VHD 2</span><input type="text" id="hd2" value="/tmp/mnt/usb0/"></div>
+      <div class="df"><span>VHD 3</span><input type="text" id="hd3" value="/tmp/mnt/usb0/"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 data-i18n="h_extras"></h2>
+      <div class="row">
+        <label data-i18n="l_rtg"></label>
+        <input type="checkbox" id="rtg">
+      </div>
+      <div class="row" id="rtgvramrow" style="display:none">
+        <label data-i18n="l_rtgvram"></label>
+        <select id="rtgvram">
+          <option value="4" selected>4 MB</option>
+          <option value="8">8 MB</option>
+          <option value="16">16 MB</option>
+          <option value="32">32 MB</option>
+        </select>
+      </div>
+      <div class="hint" data-i18n="rtghint"></div>
+      <div class="sep"></div>
+      <div class="row">
+        <label data-i18n="l_gui"></label>
+        <input type="checkbox" id="gui" checked>
+      </div>
+      <div class="row" id="guikeyrow">
+        <label data-i18n="l_guikey"></label>
+        <input type="text" id="guikey" value="F10">
+      </div>
+      <div class="hint" data-i18n="guihint"></div>
     </div>
   </div>
 
@@ -189,13 +243,19 @@ const LANG = {
     kickhint:'Der Pfad zeigt auf die ROM-Datei auf dem Stick (Mountpoint /tmp/mnt/usb0).',
     cpu_020:'68020 (A1200-Standard)',
     jithint:'JIT macht die CPU deutlich schneller. Bei 68000/68010 nicht verfügbar.',
-    memhint:'Getestet auf THE A1200: mehr als 32 MB Z3 crasht bzw. wird nicht sauber erkannt — daher auf 32 MB begrenzt. 8 MB Z2 + 32 MB Z3 = 40 MB laufen stabil. Z3 braucht CPU ≥ 68020 (32-Bit-Adressierung wird automatisch gesetzt).',
-    mounthint:'ADF-Dateien in Laufwerke legen (Pfad auf dem Stick). Leer = Laufwerk aus.',
+    memhint:'Viel Fast-RAM am besten über mbresmem (Motherboard-Fast, zuverlässig bis 128+ MB). Z3 klein halten — bei Z3>0 wird z3mem_start=0x40000000 automatisch gesetzt. Von Nutzern bestätigt: 16 MB Z3 + 128 MB mbresmem = 144 MB. Z3/mbresmem brauchen CPU ≥ 68020 (32-Bit wird automatisch gesetzt).',
+    l_gwz:'Greaseweazle/DrawBridge als DF0', gwzhint:'Echte Floppy über Greaseweazle an DF0 (FloppyBridge). Das DF0-ADF-Feld wird dann ignoriert.',
+    mounthint:'ADF-Dateien in Laufwerke legen (Pfad auf dem Stick). Nur Verzeichnis = aus; Dateinamen anhängen.',
+    l_mbres:'Motherboard-Fast (mbresmem)', h_extras:'Extras', l_gui:'Amiberry-GUI-Hotkey', l_guikey:'Taste',
+    guihint:'Öffnet die Amiberry-GUI per Hotkey. Einzeltaste, die es auf der Tastatur gibt (z. B. F10). F11/F12 existieren auf der Amiga-Tastatur nicht; Kombis parst Amiberry 5.8.10 nicht.',
+    l_rtg:'RTG-Grafikkarte (uaegfx)', l_rtgvram:'VRAM', h_vhd:'Weitere Festplatten (VHD)',
+    rtghint:'Aktiviert die RTG-Karte (ZorroIII + Hardware-Sprite) für den nativen RTG-Screen. Braucht den gepatchten RTG-Monitor (RTGPatch).',
+    vhdhint:'Zusätzliche VHD-Festplatten (RDB) einbinden. Nur Verzeichnis = aus; Dateinamen anhängen.',
     preview_label:'Vorschau — ', filename_label:'Dateiname',
     btn_download:'Herunterladen', btn_save:'Direkt in Ordner speichern…', btn_copy:'Kopieren',
     savehint:'„Direkt speichern" funktioniert in Chrome/Edge: Stick-Ordner wählen, die Datei wird dort als gewählter Name geschrieben. Sonst „Herunterladen" und auf den Stick kopieren.',
     footer:'Tipp: Dateiname muss zur bootenden Platte/zum Spiel passen (z. B. thea1200_system.cfg neben thea1200_system.vhd). RETRO is the new black.',
-    warn_z3:'Z3-RAM braucht mindestens 68020 — CPU höher wählen.',
+    warn_z3:'Z3-/mbresmem-RAM braucht mindestens 68020 — CPU höher wählen.',
     fpu_none:'keine', fpu_int:'intern',
     f_saved:'Gespeichert ✓', f_copied:'Kopiert ✓', f_copymanual:'Strg/Cmd+C',
     s_unsupported:'Direktes Speichern wird hier nicht unterstützt — bitte „Herunterladen" nutzen.',
@@ -212,13 +272,19 @@ const LANG = {
     kickhint:'The path points to the ROM file on the stick (mount point /tmp/mnt/usb0).',
     cpu_020:'68020 (A1200 default)',
     jithint:'JIT makes the CPU much faster. Not available on 68000/68010.',
-    memhint:'Tested on THE A1200: more than 32 MB Z3 crashes or isn\u2019t detected cleanly — so it\u2019s capped at 32 MB. 8 MB Z2 + 32 MB Z3 = 40 MB runs stable. Z3 needs CPU ≥ 68020 (32-bit addressing is set automatically).',
-    mounthint:'Put ADF files into drives (path on the stick). Empty = drive off.',
+    memhint:'For lots of fast RAM use mbresmem (motherboard fast, reliable to 128+ MB). Keep Z3 small — with Z3>0, z3mem_start=0x40000000 is set automatically. User-confirmed: 16 MB Z3 + 128 MB mbresmem = 144 MB. Z3/mbresmem need CPU ≥ 68020 (32-bit set automatically).',
+    l_gwz:'Greaseweazle/DrawBridge as DF0', gwzhint:'Real floppy via Greaseweazle on DF0 (FloppyBridge). The DF0 ADF field is then ignored.',
+    mounthint:'Put ADF files into drives (path on the stick). Directory only = off; append a filename.',
+    l_mbres:'Motherboard fast (mbresmem)', h_extras:'Extras', l_gui:'Amiberry GUI hotkey', l_guikey:'Key',
+    guihint:'Opens the Amiberry GUI via hotkey. A single key that exists on the keyboard (e.g. F10). F11/F12 don\u2019t exist on the Amiga keyboard; Amiberry 5.8.10 doesn\u2019t parse combos.',
+    l_rtg:'RTG graphics card (uaegfx)', l_rtgvram:'VRAM', h_vhd:'Extra hard disks (VHD)',
+    rtghint:'Enables the RTG card (ZorroIII + hardware sprite) for the native RTG screen. Needs the patched RTG monitor (RTGPatch).',
+    vhdhint:'Mount extra VHD hard disks (RDB). Directory only = off; append a filename.',
     preview_label:'Preview — ', filename_label:'Filename',
     btn_download:'Download', btn_save:'Save directly to folder…', btn_copy:'Copy',
     savehint:'"Save directly" works in Chrome/Edge: pick the stick folder and the file is written there under the chosen name. Otherwise "Download" and copy it to the stick.',
     footer:'Tip: the filename must match the booting disk/game (e.g. thea1200_system.cfg next to thea1200_system.vhd). RETRO is the new black.',
-    warn_z3:'Z3 RAM needs at least 68020 — pick a higher CPU.',
+    warn_z3:'Z3/mbresmem RAM needs at least 68020 — pick a higher CPU.',
     fpu_none:'none', fpu_int:'internal',
     f_saved:'Saved ✓', f_copied:'Copied ✓', f_copymanual:'Ctrl/Cmd+C',
     s_unsupported:'Direct saving isn\u2019t supported here — please use "Download".',
@@ -308,34 +374,49 @@ function build(){
   jitBox.disabled=!jitAllowed; if(!jitAllowed) jitBox.checked=false;
   const fpu=$('fpu').value;
 
-  const chip=$('chip').value, z2=$('z2').value, z3=parseInt($('z3').value,10);
+  const chip=$('chip').value, z2=$('z2').value, z3=parseInt($('z3').value,10), mbres=parseInt($('mbres').value,10);
+  const bigfast=(z3>0||mbres>0);
   const is32 = (cpu!=='68000'&&cpu!=='68010');
-  let addr24 = !( is32 && (cpu!=='68020' || z3>0) );
+  let addr24 = !( is32 && (cpu!=='68020' || bigfast) );
   let warn='';
-  if(z3>0 && (cpu==='68000'||cpu==='68010')) warn=T('warn_z3');
-  if(z3>0) addr24=false;
+  if(bigfast && (cpu==='68000'||cpu==='68010')) warn=T('warn_z3');
+  if(bigfast) addr24=false;
   $('warn').textContent=warn;
 
   $('usbcfg').style.display = $('usb').checked ? 'grid':'none';
+  $('guikeyrow').style.display = $('gui').checked ? 'flex':'none';
+  $('rtgvramrow').style.display = $('rtg').checked ? 'flex':'none';
 
   let L=[];
   L.push('amiberry.gfx_auto_height=false','amiberry.gfx_auto_crop=true','amiberry.gfx_manual_crop=false',
     'amiberry.gfx_vertical_offset=0','amiberry.gfx_manual_crop_height=284','amiberry.gfx_horizontal_offset=0',
     'amiberry.gfx_manual_crop_width=752','gfx_center_vertical=none','gfx_center_horizontal=none','gfx_linemode=none');
-  L.push('chipmem_size='+chip,'fastmem_size='+z2,'z3mem_size='+z3,'bogomem_size=0');
+  if($('rtg').checked) L.push('gfxcard_hardware_vblank=false','gfxcard_hardware_sprite=true','gfxcard_multithread=false','gfxcard_size='+$('rtgvram').value,'gfxcard_type=ZorroIII');
+  L.push('chipmem_size='+chip,'fastmem_size='+z2,'z3mem_size='+z3);
+  if(z3>0) L.push('z3mem_start=0x40000000');
+  if(mbres>0) L.push('mbresmem_size='+mbres);
+  L.push('bogomem_size=0');
   L.push('cpu_model='+cpu);
   if(fpu && fpu!=='0') L.push('fpu_model='+fpu);
   if(is32) L.push('cpu_compatible=false');
   L.push('cpu_24bit_addressing='+(addr24?'true':'false'));
   L.push('blitter_cycle_exact=false','immediate_blits=true','waiting_blits=disabled','fast_copper=false',
     'amiberry.force_jit=true','amiberry.force_fpu_jit=true','comp_fpu=false','cachesize='+(jitBox.checked?'16384':'0'),'ntsc=false');
-  if(kick) L.push('kickstart_rom_file='+kick);
+  if($('gui').checked) L.push('amiberry.open_gui='+($('guikey').value.trim()||'F10'));
+  if(kick && !kick.endsWith('/')) L.push('kickstart_rom_file='+kick);
   if($('usb').checked){
     const vol=($('usbvol').value.trim()||'USB'), path=($('usbpath').value.trim()||'/tmp/mnt/usb0');
     L.push('filesystem2=rw,'+vol+':'+vol+':'+path+',-128');
   }
+  const gwz=$('gwz').checked; $('df0').disabled=gwz;
+  if(gwz) L.push('floppy0type=8','floppy0subtype=0','floppy0subtypeid=1:Normal',
+    'amiberry.drawbridge_driver=1','amiberry.drawbridge_serial_autodetect=true','amiberry.drawbridge_detect=probe');
   ['df0','df1','df2','df3'].forEach((id,i)=>{
-    const v=$(id).value.trim(); if(v){ L.push('floppy'+i+'='+v,'floppy'+i+'type=0'); }
+    if(i===0 && gwz) return;
+    const v=$(id).value.trim(); if(v && !v.endsWith('/')){ L.push('floppy'+i+'='+v,'floppy'+i+'type=0'); }
+  });
+  ['hd1','hd2','hd3'].forEach((id,i)=>{
+    const v=$(id).value.trim(); if(v && !v.endsWith('/')) L.push('hardfile2=rw,:'+v+',0,0,0,512,0,,uae'+(i+1));
   });
   L.push(TAIL);
 
@@ -355,7 +436,7 @@ function applyLang(l){
   build();
 }
 
-['kick','kickpath','cpu','fpu','jit','chip','z2','z3','usb','usbvol','usbpath','df0','df1','df2','df3','filename']
+['kick','kickpath','cpu','fpu','jit','chip','z2','z3','mbres','rtg','rtgvram','gui','guikey','usb','usbvol','usbpath','gwz','df0','df1','df2','df3','hd1','hd2','hd3','filename']
   .forEach(id=>{const e=$(id); e.addEventListener('input',build); e.addEventListener('change',build);});
 $('lang-de').addEventListener('click',()=>applyLang('de'));
 $('lang-en').addEventListener('click',()=>applyLang('en'));
