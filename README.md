@@ -1,6 +1,8 @@
 # The A1200 Stuff
 Stuff to mess around with The A1200.
 
+Third Update 22.12.2026: Still Version 2.5 of the Configurator is here which brings loading of existing .cfg files.
+
 Second Update 22.12.2026: Version 2.5 of the Configurator is here which brings Advanced Option (Checkbox top/right) which allows up to 8MB chip ram, floppy speed, cd-rom, cpu-speed and a special mode for demo compatibility.
 
 Update 22.12.2026: Version 2.0 of the Configurator is here which brings RTG, more memory, multiple hard drives and more. To use RTG with a Kickstart other than 3.1 please download RTGPatch to your usb stick and execute it once inside the workbench you want to use RTG with. That patch removes the Kickstart 3.1 check and allows you to use other Kickstarts with the supplied RTG drivers.
