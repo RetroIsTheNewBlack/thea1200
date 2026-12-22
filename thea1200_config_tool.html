@@ -70,6 +70,19 @@
 
 <div class="wrap">
   <div>
+    <div class="card" id="loadcard" style="margin-bottom:14px">
+      <h2 data-i18n="h_load"></h2>
+      <div class="btns" style="margin-top:0">
+        <button class="ghost" id="pickfolder" data-i18n="btn_pickfolder"></button>
+        <button class="ghost" id="pickfile" data-i18n="btn_pickfile"></button>
+      </div>
+      <div class="row" id="cfgselrow" style="display:none;margin-top:10px">
+        <label data-i18n="l_cfgsel"></label>
+        <select id="cfgsel"></select>
+      </div>
+      <input type="file" id="fileinput" accept=".cfg,.uae" multiple style="display:none">
+      <div class="hint" id="loadstatus" data-i18n="loadhint"></div>
+    </div>
     <div class="card">
       <h2 data-i18n="h_kick"></h2>
       <div class="row">
@@ -325,6 +338,9 @@ const LANG = {
     savehint:'„Direkt speichern" funktioniert in Chrome/Edge: Stick-Ordner wählen, die Datei wird dort als gewählter Name geschrieben. Sonst „Herunterladen" und auf den Stick kopieren.',
     footer:'Tipp: Dateiname muss zur bootenden Platte/zum Spiel passen (z. B. thea1200_system.cfg neben thea1200_system.vhd). RETRO is the new black.',
     warn_z3:'Z3-/mbresmem-RAM braucht mindestens 68020 — CPU höher wählen.',
+    h_load:'Config laden', btn_pickfolder:'Ordner wählen (neben dem Tool)', btn_pickfile:'Datei öffnen…', l_cfgsel:'Config',
+    loadhint:'Browser dürfen Nachbardateien nicht von selbst lesen — in Chrome/Edge einmal den Stick-Ordner wählen; das Tool findet die .cfg(s). „Direkt speichern" schreibt dann in denselben Ordner zurück. Alternativ „Datei öffnen".',
+    ld_none:'Keine .cfg im Ordner gefunden.', ld_loaded:'Geladen: ', ld_multi:' Configs gefunden — bitte auswählen.', ld_err:'Datei konnte nicht gelesen werden.',
     l_adv:'Advanced Mode', h_adv:'Advanced', l_chipadv:'Chip-RAM (erweitert)', l_mspeed:'CPU-Speed (Geräte-Turbo)',
     ms0:'0 — minimal', ms1:'1 — sehr langsam', ms2:'2 — langsam', ms3:'3 — Standard (Gerät)', ms4:'4 — schnell', ms5:'5 — sehr schnell', ms6:'6 — maximal',
     l_cpuspeed:'CPU-Emulationstempo', cs_max:'Maximal', cs_real:'Original (real)', l_chipset:'Chipset', l_ntsc:'NTSC-Modus',
@@ -361,6 +377,9 @@ const LANG = {
     savehint:'"Save directly" works in Chrome/Edge: pick the stick folder and the file is written there under the chosen name. Otherwise "Download" and copy it to the stick.',
     footer:'Tip: the filename must match the booting disk/game (e.g. thea1200_system.cfg next to thea1200_system.vhd). RETRO is the new black.',
     warn_z3:'Z3/mbresmem RAM needs at least 68020 — pick a higher CPU.',
+    h_load:'Load config', btn_pickfolder:'Pick folder (next to the tool)', btn_pickfile:'Open file…', l_cfgsel:'Config',
+    loadhint:'Browsers can\u2019t read neighbour files on their own — in Chrome/Edge pick the stick folder once; the tool finds the .cfg(s). "Save directly" then writes back to the same folder. Or use "Open file".',
+    ld_none:'No .cfg found in the folder.', ld_loaded:'Loaded: ', ld_multi:' configs found — please choose.', ld_err:'Could not read the file.',
     l_adv:'Advanced mode', h_adv:'Advanced', l_chipadv:'Chip RAM (extended)', l_mspeed:'CPU speed (device turbo)',
     ms0:'0 — minimal', ms1:'1 — very slow', ms2:'2 — slow', ms3:'3 — default (device)', ms4:'4 — fast', ms5:'5 — very fast', ms6:'6 — maximum',
     l_cpuspeed:'CPU emulation speed', cs_max:'Maximum', cs_real:'Original (real)', l_chipset:'Chipset', l_ntsc:'NTSC mode',
@@ -536,6 +555,80 @@ function applyLang(l){
 $('lang-de').addEventListener('click',()=>applyLang('de'));
 $('lang-en').addEventListener('click',()=>applyLang('en'));
 
+// ---- Vorhandene .cfg laden ----
+let dirHandle=null, loadedCfgs=[];
+function lstatus(msg,err){ const e=$('loadstatus'); e.textContent=msg; e.style.color=err?'var(--red)':''; }
+function setVal(id,v){ const e=$(id); if(e!=null && v!=null) e.value=v; }
+function setChk(id,b){ const e=$(id); if(e!=null) e.checked=!!b; }
+
+function applyCfg(text){
+  const m={};
+  text.split(/\r?\n/).forEach(l=>{ const i=l.indexOf('='); if(i<1) return; m[l.slice(0,i).trim()]=l.slice(i+1).trim(); });
+  const has=k=>m[k]!==undefined;
+  const chipN=m['chipmem_size'];
+  const advanced=(chipN==='8'||chipN==='16')||has('chipset')||has('cpu_speed')||m['ntsc']==='true'
+    ||m['amiberry.map_cd_drives']==='true'||has('floppy_speed')||m['immediate_blits']==='false'
+    ||m['blitter_cycle_exact']==='true'||(has('manhattan.cpu_speed')&&m['manhattan.cpu_speed']!=='3');
+  setChk('adv',advanced);
+  if(has('kickstart_rom_file')&&m['kickstart_rom_file']){ setVal('kick','__custom__'); setVal('kickpath',m['kickstart_rom_file']); }
+  else setVal('kick','');
+  if(has('cpu_model')) setVal('cpu',m['cpu_model']);
+  fpuOptions($('cpu').value);
+  setVal('fpu', has('fpu_model')? m['fpu_model'] : '0');
+  setChk('jit', m['cachesize'] && m['cachesize']!=='0');
+  if(chipN){ setVal('chipadv',chipN); if(chipN==='2'||chipN==='4') setVal('chip',chipN); }
+  if(has('fastmem_size')) setVal('z2',m['fastmem_size']);
+  if(has('z3mem_size')) setVal('z3',m['z3mem_size']);
+  setVal('mbres', has('mbresmem_size')? m['mbresmem_size'] : '0');
+  setChk('rtg', m['gfxcard_type']==='ZorroIII');
+  if(has('gfxcard_size')) setVal('rtgvram',m['gfxcard_size']);
+  if(has('amiberry.open_gui')&&m['amiberry.open_gui']){ setChk('gui',true); setVal('guikey',m['amiberry.open_gui']); }
+  else setChk('gui',false);
+  if(has('filesystem2')){ const seg=(m['filesystem2'].split(',')[1]||'').split(':'); if(seg.length>=3){ setChk('usb',true); setVal('usbvol',seg[0]); setVal('usbpath',seg.slice(2).join(':')); } }
+  else setChk('usb',false);
+  setChk('gwz', m['floppy0type']==='8');
+  ['floppy0','floppy1','floppy2','floppy3'].forEach((k,i)=>{ if(has(k)&&m[k]) setVal('df'+i,m[k]); });
+  text.split(/\r?\n/).filter(l=>l.indexOf('hardfile2=')===0).forEach(l=>{
+    const val=l.slice(10), mu=val.match(/uae(\d)/), p=(val.split(',')[1]||'').replace(/^:/,'');
+    if(mu && mu[1]>='1' && mu[1]<='3') setVal('hd'+mu[1],p);
+  });
+  if(has('cpu_speed')) setVal('cpuspeed',m['cpu_speed']);
+  if(has('chipset')) setVal('chipset',m['chipset']);
+  setChk('ntscadv', m['ntsc']==='true');
+  setChk('cd', m['amiberry.map_cd_drives']==='true');
+  if(has('cdimage0')) setVal('cdimg',m['cdimage0']);
+  if(has('floppy_speed')) setVal('floppyspeed',m['floppy_speed']);
+  setChk('demo', m['immediate_blits']==='false');
+  if(has('manhattan.cpu_speed')) setVal('mspeed',m['manhattan.cpu_speed']);
+}
+
+async function readEntry(c){ if(c.handle){ return await (await c.handle.getFile()).text(); } return await c.file.text(); }
+async function loadIndex(i){
+  const c=loadedCfgs[i]; if(!c) return;
+  try{ applyCfg(await readEntry(c)); setVal('filename',c.name); build(); lstatus(T('ld_loaded')+c.name); }
+  catch(e){ lstatus(T('ld_err'),true); }
+}
+function presentCfgs(list){
+  loadedCfgs=list; const sel=$('cfgsel'); sel.innerHTML='';
+  list.forEach((c,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=c.name; sel.appendChild(o); });
+  if(list.length===0){ $('cfgselrow').style.display='none'; lstatus(T('ld_none'),true); return; }
+  if(list.length===1) $('cfgselrow').style.display='none';
+  else { $('cfgselrow').style.display='flex'; lstatus(list.length+T('ld_multi')); }
+  loadIndex(0);
+}
+async function scanDir(){
+  if(!window.showDirectoryPicker){ $('fileinput').click(); return; }
+  let dir; try{ dir=await window.showDirectoryPicker({mode:'readwrite'}); }catch(e){ return; }
+  dirHandle=dir; const cfgs=[];
+  for await (const [name,h] of dir.entries()){ if(h.kind==='file' && /\.(cfg|uae)$/i.test(name)) cfgs.push({name,handle:h}); }
+  cfgs.sort((a,b)=>a.name.localeCompare(b.name));
+  presentCfgs(cfgs);
+}
+$('pickfolder').addEventListener('click',scanDir);
+$('pickfile').addEventListener('click',()=>$('fileinput').click());
+$('fileinput').addEventListener('change',e=>{ const fs=[...e.target.files]; if(!fs.length) return; dirHandle=null; presentCfgs(fs.map(f=>({name:f.name,file:f}))); });
+$('cfgsel').addEventListener('change',()=>loadIndex(parseInt($('cfgsel').value,10)));
+
 function blobDownload(text,filename){
   const blob=new Blob([text],{type:'text/plain'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename;
@@ -556,6 +649,14 @@ $('copy').addEventListener('click',async()=>{
 });
 $('save').addEventListener('click',async()=>{
   const text=build(); const name=$('filename').value||'thea1200_system.cfg';
+  if(dirHandle){
+    try{
+      if(dirHandle.requestPermission){ const p=await dirHandle.requestPermission({mode:'readwrite'}); if(p!=='granted') throw 0; }
+      const fh=await dirHandle.getFileHandle(name,{create:true});
+      const w=await fh.createWritable(); await w.write(text); await w.close();
+      flash($('save'),T('f_saved')); return;
+    }catch(e){ if(e&&e.name==='AbortError') return; }
+  }
   if(!window.showSaveFilePicker){ $('savehint').textContent=T('s_unsupported'); $('savehint').style.color='var(--red)'; return; }
   try{
     const h=await window.showSaveFilePicker({suggestedName:name,
