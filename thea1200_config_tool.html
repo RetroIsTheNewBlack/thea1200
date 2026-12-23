@@ -42,6 +42,8 @@
   button.ghost{background:transparent;color:var(--txt);border:1px solid var(--stroke);border-radius:9px;
     padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer}
   button:active{transform:translateY(1px)}
+  .modelbtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .modelbtns button{padding:7px 11px;font-size:13px}
   .fname{display:flex;align-items:center;gap:8px;margin-top:12px}
   .fname input{flex:1}
   .mono{font-family:var(--mono)}
@@ -54,7 +56,7 @@
 <body>
 <header>
   <div>
-    <h1>THE A1200 — Config-Generator <span style="font-size:13px;color:var(--sub);font-weight:400">v2.5</span></h1>
+    <h1>THE A1200 — Config-Generator <span style="font-size:13px;color:var(--sub);font-weight:400">v3.0</span></h1>
     <div class="sub" data-i18n="subtitle"></div>
   </div>
   <div style="display:flex;align-items:center;gap:14px;flex:none">
@@ -82,6 +84,22 @@
       </div>
       <input type="file" id="fileinput" accept=".cfg,.uae" multiple style="display:none">
       <div class="hint" id="loadstatus" data-i18n="loadhint"></div>
+    </div>
+    <div class="card" id="modelcard" style="margin-bottom:14px">
+      <h2 data-i18n="h_models"></h2>
+      <div class="modelbtns">
+        <button class="ghost" data-model="a500">A500</button>
+        <button class="ghost" data-model="a500plus">A500+</button>
+        <button class="ghost" data-model="a600">A600</button>
+        <button class="ghost" data-model="a1000">A1000</button>
+        <button class="ghost" data-model="a2000">A2000</button>
+        <button class="ghost" data-model="a3000">A3000</button>
+        <button class="ghost" data-model="a1200">A1200</button>
+        <button class="ghost" data-model="a4000">A4000</button>
+        <button class="ghost" data-model="cd32">CD32</button>
+      </div>
+      <div class="hint" id="modeldesc" data-i18n="modelhint"></div>
+      <div class="warn" id="modelks" style="display:none"></div>
     </div>
     <div class="card">
       <h2 data-i18n="h_kick"></h2>
@@ -118,6 +136,7 @@
         <input type="checkbox" id="jit">
       </div>
       <div class="hint" data-i18n="jithint"></div>
+      <div class="warn" id="cpu60warn" style="display:none" data-i18n="cpu60hint"></div>
     </div>
 
     <div class="card" style="margin-top:14px">
@@ -125,6 +144,7 @@
       <div class="row">
         <label data-i18n="l_chip"></label>
         <select id="chip">
+          <option value="1">512 KB</option>
           <option value="2">1 MB</option>
           <option value="4" selected>2 MB</option>
         </select>
@@ -145,8 +165,6 @@
           <option value="0">0 MB</option>
           <option value="16" selected>16 MB</option>
           <option value="32">32 MB</option>
-          <option value="48">48 MB</option>
-          <option value="64">64 MB</option>
         </select>
       </div>
       <div class="row">
@@ -157,7 +175,6 @@
           <option value="32">32 MB</option>
           <option value="64">64 MB</option>
           <option value="128" selected>128 MB</option>
-          <option value="256">256 MB</option>
         </select>
       </div>
       <div class="hint" data-i18n="memhint"></div>
@@ -206,8 +223,6 @@
         <select id="rtgvram">
           <option value="4" selected>4 MB</option>
           <option value="8">8 MB</option>
-          <option value="16">16 MB</option>
-          <option value="32">32 MB</option>
         </select>
       </div>
       <div class="hint" data-i18n="rtghint"></div>
@@ -225,15 +240,6 @@
 
     <div class="card" id="advcard" style="margin-top:14px;display:none">
       <h2 data-i18n="h_adv"></h2>
-      <div class="row">
-        <label data-i18n="l_chipadv"></label>
-        <select id="chipadv">
-          <option value="2">1 MB</option>
-          <option value="4" selected>2 MB</option>
-          <option value="8">4 MB</option>
-          <option value="16">8 MB</option>
-        </select>
-      </div>
       <div class="row">
         <label data-i18n="l_mspeed"></label>
         <select id="mspeed">
@@ -325,6 +331,7 @@ const LANG = {
     kickhint:'Der Pfad zeigt auf die ROM-Datei auf dem Stick (Mountpoint /tmp/mnt/usb0). Vorbelegt mit 3.2.2 (47.111) — bei Bedarf ändern.',
     cpu_020:'68020 (A1200-Standard)',
     jithint:'JIT macht die CPU deutlich schneller. Bei 68000/68010 nicht verfügbar.',
+    cpu60hint:'68060: braucht die 68060.library in LIBS: (wie echte 060-Turbokarten). Fehlt sie, bootet das System nicht (Black Screen). Das Tool versucht den Library-freien Weg (cpu/fpu_no_unimplemented); klappt das nicht, 68060.library ins System legen oder 68040 nehmen.',
     memhint:'Viel Fast-RAM am besten über mbresmem (Motherboard-Fast, zuverlässig bis 128+ MB). Z3 klein halten — bei Z3>0 wird z3mem_start=0x40000000 automatisch gesetzt. Von Nutzern bestätigt: 16 MB Z3 + 128 MB mbresmem = 144 MB. Z3/mbresmem brauchen CPU ≥ 68020 (32-Bit wird automatisch gesetzt).',
     l_gwz:'Greaseweazle/DrawBridge als DF0', gwzhint:'Echte Floppy über Greaseweazle an DF0 (FloppyBridge). Das DF0-ADF-Feld wird dann ignoriert.',
     mounthint:'ADF-Dateien in Laufwerke legen (Pfad auf dem Stick). Nur Verzeichnis = aus; Dateinamen anhängen.',
@@ -341,13 +348,14 @@ const LANG = {
     h_load:'Config laden', btn_pickfolder:'Ordner wählen (neben dem Tool)', btn_pickfile:'Datei öffnen…', l_cfgsel:'Config',
     loadhint:'Browser dürfen Nachbardateien nicht von selbst lesen — in Chrome/Edge einmal den Stick-Ordner wählen; das Tool findet die .cfg(s). „Direkt speichern" schreibt dann in denselben Ordner zurück. Alternativ „Datei öffnen".',
     ld_none:'Keine .cfg im Ordner gefunden.', ld_loaded:'Geladen: ', ld_multi:' Configs gefunden — bitte auswählen.', ld_err:'Datei konnte nicht gelesen werden.',
+    h_models:'Modell-Vorlage', modelhint:'Ein Klick setzt CPU, Chipsatz und RAM eines Amiga-Modells. Passendes Kickstart-ROM separat wählen. Vorlagen sind Templates — auf dem Gerät nicht alle getestet.',
     l_adv:'Advanced Mode', h_adv:'Advanced', l_chipadv:'Chip-RAM (erweitert)', l_mspeed:'CPU-Speed (Geräte-Turbo)',
     ms0:'0 — minimal', ms1:'1 — sehr langsam', ms2:'2 — langsam', ms3:'3 — Standard (Gerät)', ms4:'4 — schnell', ms5:'5 — sehr schnell', ms6:'6 — maximal',
     l_cpuspeed:'CPU-Emulationstempo', cs_max:'Maximal', cs_real:'Original (real)', l_chipset:'Chipset', l_ntsc:'NTSC-Modus',
     l_cd:'CD-ROM aktivieren', l_cdimg:'CD-Image',
     l_floppyspeed:'Floppy-Tempo', fs_orig:'100 % (Original)', fs_turbo:'Turbo (max.)', l_demo:'Demo-Kompatibilität',
     demohint:'Demo-Kompatibilität stellt Chipset-/CPU-Timing auf „genau" (immediate_blits=false, blitter_cycle_exact, cpu_compatible, waiting_blits=automatic) — hilft bei zickigen Demos/Spielen, kostet Tempo. Für volle Genauigkeit zusätzlich JIT aus.',
-    advhint:'Experten-Einstellungen: 68060, bis 8 MB Chip, CPU-Tempo, Chipset, NTSC, CD-ROM. Chip > 2 MB ist kein echter AGA-Standard; CPU-Turbo ist die Geräte-Speed-Stufe (wie im System-Manager).',
+    advhint:'Experten-Einstellungen: CPU-Tempo, Chipset, NTSC, CD-ROM, Floppy-Tempo und Demo-Kompatibilität. CPU-Turbo ist die Geräte-Speed-Stufe (wie im System-Manager).',
     fpu_none:'keine', fpu_int:'intern',
     f_saved:'Gespeichert ✓', f_copied:'Kopiert ✓', f_copymanual:'Strg/Cmd+C',
     s_unsupported:'Direktes Speichern wird hier nicht unterstützt — bitte „Herunterladen" nutzen.',
@@ -364,6 +372,7 @@ const LANG = {
     kickhint:'The path points to the ROM file on the stick (mount point /tmp/mnt/usb0). Prefilled with 3.2.2 (47.111) — change if needed.',
     cpu_020:'68020 (A1200 default)',
     jithint:'JIT makes the CPU much faster. Not available on 68000/68010.',
+    cpu60hint:'68060: needs the 68060.library in LIBS: (like real 060 boards). Without it the system won\u2019t boot (black screen). The tool tries the library-free route (cpu/fpu_no_unimplemented); if that fails, add 68060.library to the system or use 68040.',
     memhint:'For lots of fast RAM use mbresmem (motherboard fast, reliable to 128+ MB). Keep Z3 small — with Z3>0, z3mem_start=0x40000000 is set automatically. User-confirmed: 16 MB Z3 + 128 MB mbresmem = 144 MB. Z3/mbresmem need CPU ≥ 68020 (32-bit set automatically).',
     l_gwz:'Greaseweazle/DrawBridge as DF0', gwzhint:'Real floppy via Greaseweazle on DF0 (FloppyBridge). The DF0 ADF field is then ignored.',
     mounthint:'Put ADF files into drives (path on the stick). Directory only = off; append a filename.',
@@ -380,13 +389,14 @@ const LANG = {
     h_load:'Load config', btn_pickfolder:'Pick folder (next to the tool)', btn_pickfile:'Open file…', l_cfgsel:'Config',
     loadhint:'Browsers can\u2019t read neighbour files on their own — in Chrome/Edge pick the stick folder once; the tool finds the .cfg(s). "Save directly" then writes back to the same folder. Or use "Open file".',
     ld_none:'No .cfg found in the folder.', ld_loaded:'Loaded: ', ld_multi:' configs found — please choose.', ld_err:'Could not read the file.',
+    h_models:'Model preset', modelhint:'One click sets CPU, chipset and RAM of an Amiga model. Pick the matching Kickstart ROM separately. Presets are templates — not all tested on the device.',
     l_adv:'Advanced mode', h_adv:'Advanced', l_chipadv:'Chip RAM (extended)', l_mspeed:'CPU speed (device turbo)',
     ms0:'0 — minimal', ms1:'1 — very slow', ms2:'2 — slow', ms3:'3 — default (device)', ms4:'4 — fast', ms5:'5 — very fast', ms6:'6 — maximum',
     l_cpuspeed:'CPU emulation speed', cs_max:'Maximum', cs_real:'Original (real)', l_chipset:'Chipset', l_ntsc:'NTSC mode',
     l_cd:'Enable CD-ROM', l_cdimg:'CD image',
     l_floppyspeed:'Floppy speed', fs_orig:'100% (original)', fs_turbo:'Turbo (max)', l_demo:'Demo compatibility',
     demohint:'Demo compatibility switches chipset/CPU timing to "accurate" (immediate_blits=false, blitter_cycle_exact, cpu_compatible, waiting_blits=automatic) — helps with fussy demos/games, costs speed. For full accuracy, also turn JIT off.',
-    advhint:'Expert settings: 68060, up to 8 MB chip, CPU speed, chipset, NTSC, CD-ROM. Chip > 2 MB is beyond real AGA; CPU turbo is the device speed level (as in the System Manager).',
+    advhint:'Expert settings: CPU speed, chipset, NTSC, CD-ROM, floppy speed and demo compatibility. CPU turbo is the device speed level (as in the System Manager).',
     fpu_none:'none', fpu_int:'internal',
     f_saved:'Saved ✓', f_copied:'Copied ✓', f_copymanual:'Ctrl/Cmd+C',
     s_unsupported:'Direct saving isn\u2019t supported here — please use "Download".',
@@ -476,7 +486,7 @@ function build(){
   jitBox.disabled=!jitAllowed; if(!jitAllowed) jitBox.checked=false;
   const fpu=$('fpu').value;
 
-  const chip = adv ? $('chipadv').value : $('chip').value;
+  const chip = $('chip').value;
   const z2=$('z2').value, z3=parseInt($('z3').value,10), mbres=parseInt($('mbres').value,10);
   const bigfast=(z3>0||mbres>0);
   const is32 = (cpu!=='68000'&&cpu!=='68010');
@@ -491,6 +501,7 @@ function build(){
   $('rtgvramrow').style.display = $('rtg').checked ? 'flex':'none';
   $('advcard').style.display = adv ? 'block':'none';
   $('cdrow').style.display = (adv && $('cd').checked) ? 'flex':'none';
+  $('cpu60warn').style.display = (cpu==='68060') ? 'block':'none';
 
   let L=[];
   L.push('amiberry.gfx_auto_height=false','amiberry.gfx_auto_crop=true','amiberry.gfx_manual_crop=false',
@@ -504,6 +515,7 @@ function build(){
   L.push('bogomem_size=0');
   L.push('cpu_model='+cpu);
   if(fpu && fpu!=='0') L.push('fpu_model='+fpu);
+  if(cpu==='68060') L.push('cpu_no_unimplemented=true','fpu_no_unimplemented=true');
   const demo = adv && $('demo').checked;
   if(demo) L.push('cpu_compatible=true');
   else if(is32) L.push('cpu_compatible=false');
@@ -545,12 +557,13 @@ function applyLang(l){
   document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=T(e.dataset.i18n);});
   document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=T(e.dataset.i18nPh);});
   $('filenameLabel').textContent=T('filename_label');
+  if(lastModel){ const _mo=MODELS[lastModel]; $('modeldesc').textContent=(lang==='en'?_mo.en:_mo.de); if(_mo.ks) $('modelks').textContent=(lang==='en'?_mo.ks.en:_mo.ks.de); }
   $('lang-de').classList.toggle('active',l==='de');
   $('lang-en').classList.toggle('active',l==='en');
   build();
 }
 
-['kick','kickpath','cpu','fpu','jit','chip','chipadv','z2','z3','mbres','rtg','rtgvram','gui','guikey','usb','usbvol','usbpath','gwz','df0','df1','df2','df3','hd1','hd2','hd3','adv','mspeed','cpuspeed','chipset','ntscadv','cd','cdimg','floppyspeed','demo','filename']
+['kick','kickpath','cpu','fpu','jit','chip','z2','z3','mbres','rtg','rtgvram','gui','guikey','usb','usbvol','usbpath','gwz','df0','df1','df2','df3','hd1','hd2','hd3','adv','mspeed','cpuspeed','chipset','ntscadv','cd','cdimg','floppyspeed','demo','filename']
   .forEach(id=>{const e=$(id); e.addEventListener('input',build); e.addEventListener('change',build);});
 $('lang-de').addEventListener('click',()=>applyLang('de'));
 $('lang-en').addEventListener('click',()=>applyLang('en'));
@@ -566,7 +579,7 @@ function applyCfg(text){
   text.split(/\r?\n/).forEach(l=>{ const i=l.indexOf('='); if(i<1) return; m[l.slice(0,i).trim()]=l.slice(i+1).trim(); });
   const has=k=>m[k]!==undefined;
   const chipN=m['chipmem_size'];
-  const advanced=(chipN==='8'||chipN==='16')||has('chipset')||has('cpu_speed')||m['ntsc']==='true'
+  const advanced=has('chipset')||has('cpu_speed')||m['ntsc']==='true'
     ||m['amiberry.map_cd_drives']==='true'||has('floppy_speed')||m['immediate_blits']==='false'
     ||m['blitter_cycle_exact']==='true'||(has('manhattan.cpu_speed')&&m['manhattan.cpu_speed']!=='3');
   setChk('adv',advanced);
@@ -576,7 +589,7 @@ function applyCfg(text){
   fpuOptions($('cpu').value);
   setVal('fpu', has('fpu_model')? m['fpu_model'] : '0');
   setChk('jit', m['cachesize'] && m['cachesize']!=='0');
-  if(chipN){ setVal('chipadv',chipN); if(chipN==='2'||chipN==='4') setVal('chip',chipN); }
+  if(chipN==='1'||chipN==='2'||chipN==='4') setVal('chip',chipN);
   if(has('fastmem_size')) setVal('z2',m['fastmem_size']);
   if(has('z3mem_size')) setVal('z3',m['z3mem_size']);
   setVal('mbres', has('mbresmem_size')? m['mbresmem_size'] : '0');
@@ -628,6 +641,34 @@ $('pickfolder').addEventListener('click',scanDir);
 $('pickfile').addEventListener('click',()=>$('fileinput').click());
 $('fileinput').addEventListener('change',e=>{ const fs=[...e.target.files]; if(!fs.length) return; dirHandle=null; presentCfgs(fs.map(f=>({name:f.name,file:f}))); });
 $('cfgsel').addEventListener('change',()=>loadIndex(parseInt($('cfgsel').value,10)));
+
+// ---- Modell-Vorlagen ----
+let lastModel=null;
+const MODELS={
+  a500:    {cpu:'68000',fpu:'0',chipset:'ocs',chip:'2',z2:'0',z3:'0',mbres:'0', de:'68000 · OCS · 1 MB Chip. Der Klassiker.', en:'68000 · OCS · 1 MB chip. The classic.', ks:{de:'Für die echte Maschine Kickstart 1.3 statt des 3.1-Standards wählen.',en:'For the real machine pick Kickstart 1.3 instead of the 3.1 default.'}},
+  a500plus:{cpu:'68000',fpu:'0',chipset:'ecs',chip:'2',z2:'0',z3:'0',mbres:'0', de:'68000 · ECS · 1 MB Chip.', en:'68000 · ECS · 1 MB chip.', ks:{de:'Für die echte Maschine Kickstart 2.04 statt 3.1 wählen.',en:'For the real machine pick Kickstart 2.04 instead of 3.1.'}},
+  a600:    {cpu:'68000',fpu:'0',chipset:'ecs',chip:'2',z2:'0',z3:'0',mbres:'0', de:'68000 · ECS · 1 MB Chip.', en:'68000 · ECS · 1 MB chip.', ks:{de:'Original Kickstart 2.05 statt 3.1 (3.1 läuft aber auch).',en:'Original Kickstart 2.05 instead of 3.1 (3.1 also works).'}},
+  a1000:   {cpu:'68000',fpu:'0',chipset:'ocs',chip:'1',z2:'0',z3:'0',mbres:'0', de:'68000 · OCS · 512 KB Chip. Der Ur-Amiga.', en:'68000 · OCS · 512 KB chip. The original Amiga.', ks:{de:'Echter A1000 braucht Kickstart 1.2 statt 3.1.',en:'A real A1000 needs Kickstart 1.2 instead of 3.1.'}},
+  a2000:   {cpu:'68000',fpu:'0',chipset:'ecs',chip:'4',z2:'4',z3:'0',mbres:'0', de:'68000 · ECS · 2 MB Chip + 4 MB Fast (Z2). Big-Box-Klassiker.', en:'68000 · ECS · 2 MB chip + 4 MB fast (Z2). Big-box classic.', ks:{de:'Für die echte Maschine Kickstart 1.3 oder 2.04 statt 3.1 wählen.',en:'For the real machine pick Kickstart 1.3 or 2.04 instead of 3.1.'}},
+  a3000:   {cpu:'68030',fpu:'68882',chipset:'ecs',chip:'4',z2:'0',z3:'0',mbres:'16', de:'68030 + 68882 · ECS · 2 MB Chip + 16 MB Motherboard-Fast.', en:'68030 + 68882 · ECS · 2 MB chip + 16 MB motherboard fast.', ks:{de:'Original Kickstart 2.04 statt 3.1 (3.1 läuft aber auch).',en:'Original Kickstart 2.04 instead of 3.1 (3.1 also works).'}},
+  a1200:   {cpu:'68020',fpu:'0',chipset:'aga',chip:'4',z2:'0',z3:'0',mbres:'0', de:'68020 · AGA · 2 MB Chip. Gerätestandard. Kickstart 3.0/3.1/3.2.', en:'68020 · AGA · 2 MB chip. Device standard. Kickstart 3.0/3.1/3.2.'},
+  a4000:   {cpu:'68040',fpu:'68040',chipset:'aga',chip:'4',z2:'2',z3:'16',mbres:'128', de:'68040 + FPU · AGA · 2 MB Chip + 2 MB Fast + 16 MB Z3 + 128 MB MB-Fast. Maximal-Setup. Kickstart 3.x.', en:'68040 + FPU · AGA · 2 MB chip + 2 MB fast + 16 MB Z3 + 128 MB MB fast. Maxed out. Kickstart 3.x.'},
+  cd32:    {cpu:'68020',fpu:'0',chipset:'aga',chip:'4',z2:'0',z3:'0',mbres:'0', de:'68020 · AGA · 2 MB Chip. Der Konsolen-Amiga.', en:'68020 · AGA · 2 MB chip. The console Amiga.', ks:{de:'Echtes CD32 braucht das CD32-Kickstart-ROM (3.1 mit CD/Akiko) statt des A1200-3.1.',en:'A real CD32 needs the CD32 Kickstart ROM (3.1 with CD/Akiko) instead of the A1200 3.1.'}}
+};
+function applyModel(key){
+  const mo=MODELS[key]; if(!mo) return;
+  lastModel=key;
+  setChk('adv',true);
+  setVal('cpu',mo.cpu); fpuOptions(mo.cpu); setVal('fpu',mo.fpu);
+  setVal('chipset',mo.chipset);
+  setVal('chip',mo.chip); setVal('z2',mo.z2); setVal('z3',mo.z3); setVal('mbres',mo.mbres);
+  setChk('ntscadv',false);
+  build();
+  $('modeldesc').textContent = (lang==='en'?mo.en:mo.de);
+  if(mo.ks){ $('modelks').textContent=(lang==='en'?mo.ks.en:mo.ks.de); $('modelks').style.display='block'; }
+  else { $('modelks').style.display='none'; }
+}
+document.querySelectorAll('#modelcard [data-model]').forEach(b=>b.addEventListener('click',()=>applyModel(b.dataset.model)));
 
 function blobDownload(text,filename){
   const blob=new Blob([text],{type:'text/plain'});
