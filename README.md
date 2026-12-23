@@ -1,7 +1,7 @@
 # The A1200 Stuff
 Stuff to mess around with The A1200.
 
-##Fourth Update 23.12.2026: Version 3.0 - removed known invalid configurations and added Pre-Defined Machines + updated the manual.##
+#Fourth Update 23.12.2026: Version 3.0 - removed known invalid configurations and added Pre-Defined Machines + updated the manual.#
 
 Third Update 22.12.2026: Still Version 2.5 of the Configurator is here which brings loading of existing .cfg files.
 
