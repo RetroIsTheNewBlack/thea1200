@@ -56,7 +56,7 @@
 <body>
 <header>
   <div>
-    <h1>THE A1200 — Config-Generator <span style="font-size:13px;color:var(--sub);font-weight:400">v3.0</span></h1>
+    <h1>THE A1200 — Config-Generator <span style="font-size:13px;color:var(--sub);font-weight:400">v3.5</span></h1>
     <div class="sub" data-i18n="subtitle"></div>
   </div>
   <div style="display:flex;align-items:center;gap:14px;flex:none">
@@ -348,7 +348,7 @@ const LANG = {
     h_load:'Config laden', btn_pickfolder:'Ordner wählen (neben dem Tool)', btn_pickfile:'Datei öffnen…', l_cfgsel:'Config',
     loadhint:'Browser dürfen Nachbardateien nicht von selbst lesen — in Chrome/Edge einmal den Stick-Ordner wählen; das Tool findet die .cfg(s). „Direkt speichern" schreibt dann in denselben Ordner zurück. Alternativ „Datei öffnen".',
     ld_none:'Keine .cfg im Ordner gefunden.', ld_loaded:'Geladen: ', ld_multi:' Configs gefunden — bitte auswählen.', ld_err:'Datei konnte nicht gelesen werden.',
-    h_models:'Modell-Vorlage', modelhint:'Ein Klick setzt CPU, Chipsatz und RAM eines Amiga-Modells. Passendes Kickstart-ROM separat wählen. Vorlagen sind Templates — auf dem Gerät nicht alle getestet.',
+    h_models:'Modell-Vorlage', modelhint:'Ein Klick setzt CPU, Chipsatz, RAM und den passenden Kickstart aus THEA1200/Kickstarts (vom WHDLoad-Paket). Roter Hinweis = Kickstart weicht vom 3.1-Standard ab. Nicht alle Modelle auf dem Gerät getestet.',
     l_adv:'Advanced Mode', h_adv:'Advanced', l_chipadv:'Chip-RAM (erweitert)', l_mspeed:'CPU-Speed (Geräte-Turbo)',
     ms0:'0 — minimal', ms1:'1 — sehr langsam', ms2:'2 — langsam', ms3:'3 — Standard (Gerät)', ms4:'4 — schnell', ms5:'5 — sehr schnell', ms6:'6 — maximal',
     l_cpuspeed:'CPU-Emulationstempo', cs_max:'Maximal', cs_real:'Original (real)', l_chipset:'Chipset', l_ntsc:'NTSC-Modus',
@@ -389,7 +389,7 @@ const LANG = {
     h_load:'Load config', btn_pickfolder:'Pick folder (next to the tool)', btn_pickfile:'Open file…', l_cfgsel:'Config',
     loadhint:'Browsers can\u2019t read neighbour files on their own — in Chrome/Edge pick the stick folder once; the tool finds the .cfg(s). "Save directly" then writes back to the same folder. Or use "Open file".',
     ld_none:'No .cfg found in the folder.', ld_loaded:'Loaded: ', ld_multi:' configs found — please choose.', ld_err:'Could not read the file.',
-    h_models:'Model preset', modelhint:'One click sets CPU, chipset and RAM of an Amiga model. Pick the matching Kickstart ROM separately. Presets are templates — not all tested on the device.',
+    h_models:'Model preset', modelhint:'One click sets CPU, chipset, RAM and the matching Kickstart from THEA1200/Kickstarts (from the WHDLoad package). A red note = Kickstart differs from the 3.1 default. Not all models tested on the device.',
     l_adv:'Advanced mode', h_adv:'Advanced', l_chipadv:'Chip RAM (extended)', l_mspeed:'CPU speed (device turbo)',
     ms0:'0 — minimal', ms1:'1 — very slow', ms2:'2 — slow', ms3:'3 — default (device)', ms4:'4 — fast', ms5:'5 — very fast', ms6:'6 — maximum',
     l_cpuspeed:'CPU emulation speed', cs_max:'Maximum', cs_real:'Original (real)', l_chipset:'Chipset', l_ntsc:'NTSC mode',
@@ -644,16 +644,17 @@ $('cfgsel').addEventListener('change',()=>loadIndex(parseInt($('cfgsel').value,1
 
 // ---- Modell-Vorlagen ----
 let lastModel=null;
+const KROOT='/tmp/mnt/usb0/THEA1200/Kickstarts/';
 const MODELS={
-  a500:    {cpu:'68000',fpu:'0',chipset:'ocs',chip:'2',z2:'0',z3:'0',mbres:'0', de:'68000 · OCS · 1 MB Chip. Der Klassiker.', en:'68000 · OCS · 1 MB chip. The classic.', ks:{de:'Für die echte Maschine Kickstart 1.3 statt des 3.1-Standards wählen.',en:'For the real machine pick Kickstart 1.3 instead of the 3.1 default.'}},
-  a500plus:{cpu:'68000',fpu:'0',chipset:'ecs',chip:'2',z2:'0',z3:'0',mbres:'0', de:'68000 · ECS · 1 MB Chip.', en:'68000 · ECS · 1 MB chip.', ks:{de:'Für die echte Maschine Kickstart 2.04 statt 3.1 wählen.',en:'For the real machine pick Kickstart 2.04 instead of 3.1.'}},
-  a600:    {cpu:'68000',fpu:'0',chipset:'ecs',chip:'2',z2:'0',z3:'0',mbres:'0', de:'68000 · ECS · 1 MB Chip.', en:'68000 · ECS · 1 MB chip.', ks:{de:'Original Kickstart 2.05 statt 3.1 (3.1 läuft aber auch).',en:'Original Kickstart 2.05 instead of 3.1 (3.1 also works).'}},
-  a1000:   {cpu:'68000',fpu:'0',chipset:'ocs',chip:'1',z2:'0',z3:'0',mbres:'0', de:'68000 · OCS · 512 KB Chip. Der Ur-Amiga.', en:'68000 · OCS · 512 KB chip. The original Amiga.', ks:{de:'Echter A1000 braucht Kickstart 1.2 statt 3.1.',en:'A real A1000 needs Kickstart 1.2 instead of 3.1.'}},
-  a2000:   {cpu:'68000',fpu:'0',chipset:'ecs',chip:'4',z2:'4',z3:'0',mbres:'0', de:'68000 · ECS · 2 MB Chip + 4 MB Fast (Z2). Big-Box-Klassiker.', en:'68000 · ECS · 2 MB chip + 4 MB fast (Z2). Big-box classic.', ks:{de:'Für die echte Maschine Kickstart 1.3 oder 2.04 statt 3.1 wählen.',en:'For the real machine pick Kickstart 1.3 or 2.04 instead of 3.1.'}},
-  a3000:   {cpu:'68030',fpu:'68882',chipset:'ecs',chip:'4',z2:'0',z3:'0',mbres:'16', de:'68030 + 68882 · ECS · 2 MB Chip + 16 MB Motherboard-Fast.', en:'68030 + 68882 · ECS · 2 MB chip + 16 MB motherboard fast.', ks:{de:'Original Kickstart 2.04 statt 3.1 (3.1 läuft aber auch).',en:'Original Kickstart 2.04 instead of 3.1 (3.1 also works).'}},
-  a1200:   {cpu:'68020',fpu:'0',chipset:'aga',chip:'4',z2:'0',z3:'0',mbres:'0', de:'68020 · AGA · 2 MB Chip. Gerätestandard. Kickstart 3.0/3.1/3.2.', en:'68020 · AGA · 2 MB chip. Device standard. Kickstart 3.0/3.1/3.2.'},
-  a4000:   {cpu:'68040',fpu:'68040',chipset:'aga',chip:'4',z2:'2',z3:'16',mbres:'128', de:'68040 + FPU · AGA · 2 MB Chip + 2 MB Fast + 16 MB Z3 + 128 MB MB-Fast. Maximal-Setup. Kickstart 3.x.', en:'68040 + FPU · AGA · 2 MB chip + 2 MB fast + 16 MB Z3 + 128 MB MB fast. Maxed out. Kickstart 3.x.'},
-  cd32:    {cpu:'68020',fpu:'0',chipset:'aga',chip:'4',z2:'0',z3:'0',mbres:'0', de:'68020 · AGA · 2 MB Chip. Der Konsolen-Amiga.', en:'68020 · AGA · 2 MB chip. The console Amiga.', ks:{de:'Echtes CD32 braucht das CD32-Kickstart-ROM (3.1 mit CD/Akiko) statt des A1200-3.1.',en:'A real CD32 needs the CD32 Kickstart ROM (3.1 with CD/Akiko) instead of the A1200 3.1.'}}
+  a500:    {cpu:'68000',fpu:'0',chipset:'ocs',chip:'2',z2:'0',z3:'0',mbres:'0', rom:'kick34005.A500', de:'68000 · OCS · 1 MB Chip. Kickstart 1.3.', en:'68000 · OCS · 1 MB chip. Kickstart 1.3.', ks:{de:'Kickstart 1.3 (kick34005.A500) aus THEA1200/Kickstarts gesetzt — weicht vom 3.1-Standard ab.',en:'Kickstart 1.3 (kick34005.A500) from THEA1200/Kickstarts set — differs from the 3.1 default.'}},
+  a500plus:{cpu:'68000',fpu:'0',chipset:'ecs',chip:'2',z2:'0',z3:'0',mbres:'0', rom:'kick37175.A500', de:'68000 · ECS · 1 MB Chip. Kickstart 2.04.', en:'68000 · ECS · 1 MB chip. Kickstart 2.04.', ks:{de:'Kickstart 2.04 (kick37175.A500) aus THEA1200/Kickstarts gesetzt — weicht vom 3.1-Standard ab.',en:'Kickstart 2.04 (kick37175.A500) from THEA1200/Kickstarts set — differs from the 3.1 default.'}},
+  a600:    {cpu:'68000',fpu:'0',chipset:'ecs',chip:'2',z2:'0',z3:'0',mbres:'0', rom:'kick37350.A600', de:'68000 · ECS · 1 MB Chip. Kickstart 2.05.', en:'68000 · ECS · 1 MB chip. Kickstart 2.05.', ks:{de:'Kickstart 2.05 (kick37350.A600) aus THEA1200/Kickstarts gesetzt — weicht vom 3.1-Standard ab.',en:'Kickstart 2.05 (kick37350.A600) from THEA1200/Kickstarts set — differs from the 3.1 default.'}},
+  a1000:   {cpu:'68000',fpu:'0',chipset:'ocs',chip:'1',z2:'0',z3:'0',mbres:'0', rom:'kick33180.A500', de:'68000 · OCS · 512 KB Chip. Der Ur-Amiga. Kickstart 1.2.', en:'68000 · OCS · 512 KB chip. The original Amiga. Kickstart 1.2.', ks:{de:'Kickstart 1.2 (kick33180.A500) aus THEA1200/Kickstarts gesetzt — weicht vom 3.1-Standard ab.',en:'Kickstart 1.2 (kick33180.A500) from THEA1200/Kickstarts set — differs from the 3.1 default.'}},
+  a2000:   {cpu:'68000',fpu:'0',chipset:'ecs',chip:'4',z2:'4',z3:'0',mbres:'0', rom:'kick37175.A500', de:'68000 · ECS · 2 MB Chip + 4 MB Fast (Z2). Kickstart 2.04.', en:'68000 · ECS · 2 MB chip + 4 MB fast (Z2). Kickstart 2.04.', ks:{de:'Kickstart 2.04 (kick37175.A500) aus THEA1200/Kickstarts gesetzt — weicht vom 3.1-Standard ab.',en:'Kickstart 2.04 (kick37175.A500) from THEA1200/Kickstarts set — differs from the 3.1 default.'}},
+  a3000:   {cpu:'68030',fpu:'68882',chipset:'ecs',chip:'4',z2:'0',z3:'0',mbres:'16', rom:'kick37175.A500', de:'68030 + 68882 · ECS · 2 MB Chip + 16 MB Motherboard-Fast. Kickstart 2.04.', en:'68030 + 68882 · ECS · 2 MB chip + 16 MB motherboard fast. Kickstart 2.04.', ks:{de:'Kickstart 2.04 (kick37175.A500) gesetzt — kein eigenes A3000-ROM im Paket, nächstpassend.',en:'Kickstart 2.04 (kick37175.A500) set — no dedicated A3000 ROM in the package, closest match.'}},
+  a1200:   {cpu:'68020',fpu:'0',chipset:'aga',chip:'4',z2:'0',z3:'0',mbres:'0', rom:'kick40068.A1200', de:'68020 · AGA · 2 MB Chip. Gerätestandard. Kickstart 3.1 (40.68).', en:'68020 · AGA · 2 MB chip. Device standard. Kickstart 3.1 (40.68).'},
+  a4000:   {cpu:'68040',fpu:'68040',chipset:'aga',chip:'4',z2:'2',z3:'16',mbres:'128', rom:'kick40068.A4000', de:'68040 + FPU · AGA · 2 MB Chip + 2 MB Fast + 16 MB Z3 + 128 MB MB-Fast. Maximal-Setup. Kickstart 3.1.', en:'68040 + FPU · AGA · 2 MB chip + 2 MB fast + 16 MB Z3 + 128 MB MB fast. Maxed out. Kickstart 3.1.'},
+  cd32:    {cpu:'68020',fpu:'0',chipset:'aga',chip:'4',z2:'0',z3:'0',mbres:'0', rom:'kick40060.CD32', de:'68020 · AGA · 2 MB Chip. Der Konsolen-Amiga. CD32-Kickstart 3.1.', en:'68020 · AGA · 2 MB chip. The console Amiga. CD32 Kickstart 3.1.', ks:{de:'CD32-ROM (kick40060.CD32) gesetzt; für CD/Akiko zusätzlich kick40060.CD32_EXT nötig.',en:'CD32 ROM (kick40060.CD32) set; for CD/Akiko the kick40060.CD32_EXT is also needed.'}}
 };
 function applyModel(key){
   const mo=MODELS[key]; if(!mo) return;
@@ -663,6 +664,7 @@ function applyModel(key){
   setVal('chipset',mo.chipset);
   setVal('chip',mo.chip); setVal('z2',mo.z2); setVal('z3',mo.z3); setVal('mbres',mo.mbres);
   setChk('ntscadv',false);
+  if(mo.rom){ setVal('kick','__custom__'); setVal('kickpath',KROOT+mo.rom); }
   build();
   $('modeldesc').textContent = (lang==='en'?mo.en:mo.de);
   if(mo.ks){ $('modelks').textContent=(lang==='en'?mo.ks.en:mo.ks.de); $('modelks').style.display='block'; }
