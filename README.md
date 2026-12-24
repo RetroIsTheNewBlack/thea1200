@@ -1,6 +1,9 @@
 # The A1200 Stuff
 Stuff to mess around with The A1200.
 
+
+6th Update 24.12.2026: Still Version 3.5 - Fixed an issue with the GUI Hotkey not working ... works now!
+
 5th Update 23.12.2026: Version 3.5 - now using pre installed Kickstart Roms (WHDLoad) for default machine settings + updated the manual.
 
 4th Update 23.12.2026: Version 3.0 - removed known invalid configurations and added Pre-Defined Machines + updated the manual.
