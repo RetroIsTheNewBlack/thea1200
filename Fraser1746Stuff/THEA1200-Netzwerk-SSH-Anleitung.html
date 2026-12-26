@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>THEA1200 & Pandory1200 - Netzwerk- & SSH-Anleitung</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 820px; margin: 2rem auto; padding: 0 1.5rem; background: #181a1f; color: #e6e8ec; }
+  h1, h2 { color: #61afef; border-bottom: 1px solid #2c313c; padding-bottom: 0.3rem; }
+  code, pre { background: #21252b; color: #98c379; padding: 0.2rem 0.4rem; border-radius: 4px; font-family: Consolas, monospace; }
+  pre { padding: 1rem; overflow-x: auto; border: 1px solid #2c313c; }
+  .box { background: #21252b; border-left: 4px solid #61afef; padding: 1rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+  li { margin-bottom: 0.4rem; }
+</style>
+</head>
+<body>
+<h1>THEA1200 &amp; Pandory1200 – Netzwerk-, DNS- &amp; SSH-Setup</h1>
+
+<h2>1. Hardware &amp; Netzwerk-Basis (USB-LAN)</h2>
+<ul>
+  <li><strong>Adapter:</strong> USB-LAN mit Realtek <code>RTL8153</code> Chipsatz (USB-ID <code>0bda:8153</code> &rarr; Interface <code>eth0</code>).</li>
+  <li><strong>Treiber &amp; IP:</strong> Durch das Starten von <strong>&bdquo;Activate Pandory Services&ldquo;</strong> im THEA1200-Men&uuml; l&auml;dt Pandory1200 automatisch das Kernel-Modul <code>r8152</code>, aktiviert <code>eth0</code> und bezieht per DHCP die IP-Adresse (<code>192.168.178.52</code>) von der Fritz!Box.</li>
+</ul>
+
+<h2>2. Passwortloser SSH-Zugang vom Windows-PC</h2>
+<ul>
+  <li><strong>Schl&uuml;sselpaar auf dem Windows-PC erzeugt (PowerShell):</strong>
+    <pre>ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\id_ed25519" -N '""'</pre>
+  </li>
+  <li><strong>Public Key hinterlegt:</strong> Die Datei <code>id_ed25519.pub</code> liegt auf dem USB-Stick unter <code>Pandory\.user\ssh\</code>.</li>
+  <li><strong>Verbindung vom Windows-PC aufbauen:</strong>
+    <pre>ssh root@192.168.178.52</pre>
+  </li>
+</ul>
+
+<h2>3. Dauerhafter DNS-Fix auf dem USB-Stick (Autostart)</h2>
+<p>Da das Basissystem <code>eth0</code> schon vor Pandory eine IP-Adresse gibt, &uuml;berspringt Pandory sein eigenes <code>udhcpc</code>-Skript, wodurch <code>/tmp/pandory-pandory1200-resolv.conf</code> leer bleibt. Die DNS-Server (<code>192.168.178.1</code> und <code>8.8.8.8</code>) werden daher beim Start automatisch vom USB-Stick gesetzt:</p>
+<ul>
+  <li><strong>F&uuml;r SSH &amp; Shell:</strong> Hinterlegt in <code>/mnt/Pandory/.user/.profile</code>, <code>.bashrc</code> und <code>/mnt/Pandory/.user/pandory/.profile</code>.</li>
+  <li><strong>F&uuml;r Linux-Desktop (XFCE):</strong> Hinterlegt in <code>/mnt/Pandory/.user/pandory/.config/autostart/fix-dns.desktop</code>.</li>
+</ul>
+
+<div class="box">
+  <strong>Ablauf im Alltag:</strong>
+  <ol>
+    <li>THEA1200 mit eingestecktem USB-Stick und USB-LAN-Adapter einschalten.</li>
+    <li>Im Karussell einmal <strong>&bdquo;Activate Pandory Services&ldquo;</strong> starten.</li>
+    <li>Fertig: Netzwerk, DNS und SSH laufen dauerhaft im Hintergrund weiter &ndash; egal, ob man im Amiga-Men&uuml; bleibt, Spiele startet, in den Linux-Desktop wechselt oder vom PC per SSH zugreift.</li>
+  </ol>
+</div>
+</body>
+</html>
